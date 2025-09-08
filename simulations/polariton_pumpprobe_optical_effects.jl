@@ -1,6 +1,7 @@
 using TransferMatrix
 using RefractiveIndex
 using GLMakie
+include("../src/functions.jl")
 
 
 function groundstate(X, A₀, ω₀, Γ, n_bg)
