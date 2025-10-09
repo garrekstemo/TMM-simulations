@@ -39,3 +39,20 @@ function polariton_branches(θs, E_0, E_v, n_eff, Ω, sign=1)
     end
     return E
 end
+
+"""
+    cavity_transmittance(ν, p)
+
+Cavity transmittance as a function of frequency.
+
+n: refractive index
+α: absorption coefficient
+L: cavity length
+R: reflectivity
+ϕ: phase shift
+"""
+function cavity_transmittance(ν, p)
+    n, α, L, R, ϕ = p
+    T = 1 - R
+    @. T^2 * exp(-α * L) / (1 + R^2 * exp(-2 * α * L) - 2 * R * exp(-α * L) * cos(4π * n * L * ν + 2 * ϕ))
+end
