@@ -18,6 +18,8 @@ untracked_refractiveindex/
 !.vscode/extensions.json
 *.code-workspace
 
+.claude/*
+
 # Local History for Visual Studio Code
 .history/
 
