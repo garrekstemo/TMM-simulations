@@ -4,8 +4,7 @@ using GLMakie
 using Optim
 include("../src/functions.jl")
 
-
-# Make fake data
+# Simulate and fit a dielectric mirror using Transfer Matrix Method
 λs = range(0.4, 1.0, length = 500)
 νs = 10^4 ./ λs
 λ0 = 0.63

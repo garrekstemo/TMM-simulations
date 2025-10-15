@@ -26,9 +26,9 @@ t_cav = 1 * λ_center  / n_bg + 0.08
 A_0 = 3000.0
 ω_0 = 10^4 / λ_center
 Γ_0 = 5.0
-p0 = [A_0, ω_0, Γ_0]
-ε1 = dielectric_real(νs, p0) .+ n_bg^2
-ε2 = dielectric_imag(νs, p0)
+
+ε1 = dielectric_real.(νs, A_0, ω_0, Γ_0) .+ n_bg^2
+ε2 = dielectric_imag.(νs, A_0, ω_0, Γ_0)
 n_medium = @. sqrt((sqrt(abs2(ε1) + abs2(ε2)) + ε1) / 2)
 k_medium = @. sqrt((sqrt(abs2(ε1) + abs2(ε2)) - ε1) / 2)
 
@@ -69,7 +69,7 @@ end
 p0 = [1950, 1990, 1.0, 100.0]
 fit = curve_fit(model, deg2rad.(θ_plot), vcat(LP, UP), p0)
 pars = fit.param
-cavity = cavity_mode_energy(deg2rad.(θs), pars[1], pars[3])
+cavity = cavity_mode_energy.(deg2rad.(θs), pars[1], pars[3])
 lp = polariton_branches(deg2rad.(θs), pars..., -1)
 up = polariton_branches(deg2rad.(θs), pars..., 1)
 
@@ -98,6 +98,3 @@ hidedecorations!(ax2)
 # hidespines!(ax2, :t, :r, :l)
 hidespines!(ax2)
 fig
-
-##
-save("../../Graphics/Assets/polariton_dispersion_no_labels.pdf", fig, backend = CairoMakie)

@@ -15,8 +15,8 @@ n_caf2 = RefractiveMaterial("main", "CaF2", "Li")
 # Make absorber layer
 n_absorber = 1.3
 ν01 = [1e7, ν_0, 1000.0]
-ε1 = n_absorber^2 .+ dielectric_real(νs, ν01)
-ε2 = dielectric_imag(νs, ν01)
+ε1 = n_absorber^2 .+ dielectric_real.(νs, ν01...)
+ε2 = dielectric_imag.(νs, ν01...)
 n = @. sqrt((sqrt(abs2(ε1) + abs2(ε2)) + ε1) / 2)
 k = @. sqrt((sqrt(abs2(ε1) + abs2(ε2)) - ε1) / 2)
 

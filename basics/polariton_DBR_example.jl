@@ -1,27 +1,21 @@
 using TransferMatrix
 using GLMakie
+include("../src/functions.jl")
 
-function dielectric_real(ν, p)
-    A, ν₀, Γ = p
-    return @. A * (ν₀^2 - ν^2) / ((ν^2 - ν₀^2)^2 + Γ^2 * ν^2)
-end
-function dielectric_imag(ν, p)
-    A, ν₀, Γ = p
-    return @. A * Γ * ν / ((ν^2 - ν₀^2)^2 + Γ^2 * ν^2)
-end
 
 # Units in μm
 λ_center = 5.0
 ν_center = 10^4 / λ_center
 λs = range(4.8, 5.2, length = 500)
 νs = 10^4 ./ λs
+A0 = 5000.0
+Γ0 = 5.0
 n_tio2 = 2.13
 n_sio2 = 1.46
-p0 = [5000.0, ν_center, 5]
 n_bg = 1.5
 
-ε1 = dielectric_real(νs, p0) .+ n_bg^2
-ε2 = dielectric_imag(νs, p0)
+ε1 = dielectric_real.(νs, A0, ν_center, Γ0) .+ n_bg^2
+ε2 = dielectric_imag.(νs, A0, ν_center, Γ0)
 
 n_medium = @. sqrt((sqrt(abs2(ε1) + abs2(ε2)) + ε1) / 2)
 k_medium = @. sqrt((sqrt(abs2(ε1) + abs2(ε2)) - ε1) / 2)
@@ -57,7 +51,6 @@ end
 field = electric_field(λ_center, layers_empty, 0.0)
 
 
-# Make the figure
 fig = Figure(size = (600, 1200))
 DataInspector()
 

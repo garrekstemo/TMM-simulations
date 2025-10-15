@@ -1,19 +1,17 @@
-function dielectric_real(ν, p)
-    A, ν_0, Γ = p
-    return @. A * (ν_0^2 - ν^2) / ((ν^2 - ν_0^2)^2 + Γ^2 * ν^2)
+function dielectric_real(ν, A, ν_0, Γ)
+    A * (ν_0^2 - ν^2) / ((ν^2 - ν_0^2)^2 + Γ^2 * ν^2)
 end
 
-function dielectric_imag(ν, p)
-    A, ν_0, Γ = p
-    return @. A * Γ * ν / ((ν^2 - ν_0^2)^2 + Γ^2 * ν^2)
+function dielectric_imag(ν, A, ν_0, Γ)
+    A * Γ * ν / ((ν^2 - ν_0^2)^2 + Γ^2 * ν^2)
 end
 
 function refractive_index(ε1, ε2)
-    return @. sqrt(0.5 * (ε1 + sqrt(ε1^2 + ε2^2)))
+    sqrt(0.5 * (ε1 + sqrt(ε1^2 + ε2^2)))
 end
 
 function extinction_coeff(ε1, ε2)
-    return @. sqrt(0.5 * (-ε1 + sqrt(ε1^2 + ε2^2)))
+    sqrt(0.5 * (-ε1 + sqrt(ε1^2 + ε2^2)))
 end
 
 function squared_errors(p, f::Function, X, Y)
@@ -26,12 +24,12 @@ function squared_errors(p, f::Function, X, Y)
 end
 
 function cavity_mode_energy(θs, E0, n_eff)
-    return @. E0 / sqrt(1 - (sin(θs) / n_eff)^2)
+    E0 / sqrt(1 - (sin(θs) / n_eff)^2)
 end
 
 function polariton_branches(θs, E_0, E_v, n_eff, Ω, sign=1)
     E = zeros(length(θs))
-    E_c = cavity_mode_energy(θs, E_0, n_eff)
+    E_c = cavity_mode_energy.(θs, E_0, n_eff)
 
     for i in eachindex(θs)
         E_i = 0.5 * (E_v + E_c[i] + sign * sqrt(Ω^2 + (E_c[i] - E_v)^2)) 
@@ -51,8 +49,7 @@ L: cavity length
 R: reflectivity
 ϕ: phase shift
 """
-function cavity_transmittance(ν, p)
-    n, α, L, R, ϕ = p
+function cavity_transmittance(ν, n, α, L, R, ϕ)
     T = 1 - R
-    @. T^2 * exp(-α * L) / (1 + R^2 * exp(-2 * α * L) - 2 * R * exp(-α * L) * cos(4π * n * L * ν + 2 * ϕ))
+    T^2 * exp(-α * L) / (1 + R^2 * exp(-2 * α * L) - 2 * R * exp(-α * L) * cos(4π * n * L * ν + 2 * ϕ))
 end

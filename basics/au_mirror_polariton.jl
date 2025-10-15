@@ -12,9 +12,9 @@ n_bg = 1.518
 A0 = 4000.0
 ν0 = 10^4 / 4.48
 Γ0 = 8.7
-p = [A0, ν0, Γ0]
-ε1 = dielectric_real(νs, p) .+ n_bg^2
-ε2 = dielectric_imag(νs, p)
+
+ε1 = dielectric_real.(νs, A0, ν0, Γ0) .+ n_bg^2
+ε2 = dielectric_imag.(νs, A0, ν0, Γ0)
 n = @. sqrt((sqrt(abs2(ε1) + abs2(ε2)) + ε1) / 2)
 k = @. sqrt((sqrt(abs2(ε1) + abs2(ε2)) - ε1) / 2)
 

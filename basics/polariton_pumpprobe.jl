@@ -3,8 +3,8 @@ using RefractiveIndex
 using GLMakie
 
 function groundstate(X, A₀, ω₀, Γ, n_bg)
-    ε1 = dielectric_real(X, [A₀, ω₀, Γ]) .+ n_bg^2
-    ε2 = dielectric_imag(X, [A₀, ω₀, Γ])
+    ε1 = dielectric_real.(X, A₀, ω₀, Γ) .+ n_bg^2
+    ε2 = dielectric_imag.(X, A₀, ω₀, Γ)
     n = @. sqrt((sqrt(abs2(ε1) + abs2(ε2)) + ε1) / 2)
     k = @. sqrt((sqrt(abs2(ε1) + abs2(ε2)) - ε1) / 2)
     return n, k
@@ -14,8 +14,8 @@ function excitedstate(X, As, ωs, Γs, n_bg)
     ε1 = fill(n_bg^2, length(X))
     ε2 = zeros(length(X))
     for i in eachindex(As)
-        ε1 .+= dielectric_real(X, [As[i], ωs[i], Γs[i]])
-        ε2 .+= dielectric_imag(X, [As[i], ωs[i], Γs[i]])
+        ε1 .+= dielectric_real.(X, As[i], ωs[i], Γs[i])
+        ε2 .+= dielectric_imag.(X, As[i], ωs[i], Γs[i])
     end
     n = @. sqrt((sqrt(abs2(ε1) + abs2(ε2)) + ε1) / 2)
     k = @. sqrt((sqrt(abs2(ε1) + abs2(ε2)) - ε1) / 2)
@@ -27,20 +27,20 @@ end
 νs = 1e4 ./ λs
 
 A01 = 1e4
-A01_reduced = 0.95 * A01
+A01_reduced = 0.9 * A01
 A12 = A01 - A01_reduced
 # A12 = 0.0
 ω₀₁ = 1e4 / λ_0
 ω₁₂ = ω₀₁ - 20
-Γ₀₁ = 10
-Γ₁₂ = 10
+Γ₀₁ = 11
+Γ₁₂ = 14
 n_bg = 1.3
 
 n1 = 1.5
 n2 = 2.3
-t1 = λ_0 / 4n1
-t2 = λ_0 / 4n2
-t_cav = λ_0 / 2n_bg
+t1 = λ_0 / (4 * n1)
+t2 = λ_0 / (4 * n2)
+t_cav = λ_0 / (2 * n_bg)
 layer1 = Layer(λs, fill(n1, length(λs)), zeros(length(λs)), t1)
 layer2 = Layer(λs, fill(n2, length(λs)), zeros(length(λs)), t2)
 air = Layer(λs, fill(1.0, length(λs)), zeros(length(λs)), 1.0)
@@ -49,13 +49,11 @@ n_excited, k_excited = excitedstate(νs, [A01_reduced, A12], [ω₀₁, ω₁₂
 
 ground = Layer(λs, n_ground, k_ground, t_cav)
 excited = Layer(λs, n_excited, k_excited, t_cav)
-nperiods = 4
+nperiods = 5
 unit = [layer1, layer2]
 
 cavity = [air, repeat(unit, nperiods)..., Layer(λs, fill(n_bg, length(λs)), zeros(length(λs)), t_cav), repeat(reverse(unit), nperiods)..., caf2]
-
 probe = [caf2, repeat(unit, nperiods)..., ground, repeat(reverse(unit), nperiods)..., caf2]
-
 pump = [caf2, repeat(unit, nperiods)..., excited, repeat(reverse(unit), nperiods)..., caf2]
 
 Tpp = []
@@ -66,7 +64,7 @@ for λ in λs
     Tpp_, Tss_, Rpp_, Rss_ = calculate_tr(λ, probe)
     Tpp_ex, Tss_ex, Rpp_ex, Rss_ex = calculate_tr(λ, pump)
     Tpp_c, Tss_c, Rpp_c, Rss_c = calculate_tr(λ, cavity)
-    diff = Tpp_ .- Tpp_ex
+    diff = Tpp_ex .- Tpp_
     push!(Tpp, Tpp_)
     push!(Tpp_excited, Tpp_ex)
     push!(pumpprobe, diff)
@@ -76,16 +74,20 @@ end
 
 fig = Figure(size = (500, 800))
 DataInspector()
-ax = Axis(fig[1, 1], xlabel = "Probe frequency  (cm⁻¹)", ylabel = "ΔT = (off − on)")
-lines!(νs, pumpprobe, label = "Cavity")
-# lines!(νs, pumpprobe ./ Tpp, label = "Cavity")
+
+ax = Axis(fig[1, 1], xlabel = "Probe frequency  (cm⁻¹)", ylabel = "ΔT × 100")
+lines!(νs, pumpprobe * 100)
+
+text!(0.5, 0.2, text="Population of 1st excited state\n $(round(A12 / A01 * 100, digits=1))%", space = :relative)
+
+xlims!(1930, 2060)
 
 ax2 = Axis(fig[2, 1], xlabel = "Probe Frequency  (cm⁻¹)", ylabel = "Transmittance")
 lines!(νs, Tpp_cav ./ 10, linestyle = :dash, label = "Cavity")
 lines!(νs, Tpp, label = "Pump off")
 lines!(νs, Tpp_excited, label = "Pump on")
-axislegend(ax2)
 
+axislegend(ax2)
 fig
 
 ##

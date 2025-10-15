@@ -1,7 +1,5 @@
 using TransferMatrix
-using CairoMakie
 using GLMakie
-GLMakie.activate!()
 
 λ_center = 5.0
 ν_center = 10^4 / λ_center
@@ -64,6 +62,3 @@ hidexdecorations!(ax3, ticks = false, ticklabels = false, label = false)
 hideydecorations!(ax3, ticks = false, ticklabels = false)
 
 fig
-
-##
-# save("../Assets/DBR_photon_λ.pdf", fig, backend = CairoMakie)
