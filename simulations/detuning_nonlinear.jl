@@ -123,7 +123,7 @@ ax_top = [Axis(fig[1, i], xlabel = "Probe frequency (cm⁻¹)", ylabel = "−ΔT
 param_text = "A₀₁ = $(A01/1e3) × 10³ cm⁻²  |  ω₀₁ = $(round(ω₀₁, digits=1)) cm⁻¹  |  ω₁₂ = $(round(ω₁₂, digits=1)) cm⁻¹  |  Γ₀₁ = $(Γ₀₁) cm⁻¹  |  Γ₁₂ = $(Γ₁₂) cm⁻¹
 n_bg = $(n_bg)  |  n₁/n₂ = $(n1)/$(n2)  |  Periods = $(nperiods)  |  Excited state pop. = $(round(A12 / A01 * 100, digits=1))%"
 
-Label(fig[0, :], param_text, fontsize = 16)
+# Label(fig[0, :], param_text, fontsize = 16)
 
 for (i, δ) in enumerate(detunings)
     res = results[δ]
@@ -142,13 +142,13 @@ for (i, δ) in enumerate(detunings)
         ylabel = "Intensity"
     )
 
-    lines!(ax2, νs, res.Tpp_cav ./ 10, linestyle = :dash, label = "Cavity")
+    lines!(ax2, νs, res.Tpp_cav ./ 10, color = :black, label = "Cavity")
     lines!(ax2, νs, res.Tpp, label = "Pump off")
-    lines!(ax2, νs, res.Tpp_excited, label = "Pump on")
+    # lines!(ax2, νs, res.Tpp_excited, label = "Pump on")
 
-    if i == 1
-        axislegend(ax2)
-    end
+    # if i == 1
+    #     axislegend(ax2)
+    # end
 end
 linkyaxes!(ax_top...)
 

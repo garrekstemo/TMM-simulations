@@ -3,6 +3,7 @@ using LsqFit
 using DifferentialEquations
 using ForwardDiff
 using LinearAlgebra
+using Statistics
 
 include("../src/functions.jl")
 include("cavity_transmittance.jl")
@@ -85,7 +86,7 @@ function compute_transmittance_basis(νs)
     ∂²T_∂A₁² = similar(∂T_∂A₁)
 
     for (i, ν) in enumerate(νs)
-        # Derivatives with respect to AMPLITUDES (matching paper's Eq. 3)
+        # Derivatives with respect to amplitudes
         T_vs_A₁(A) = cavity_transmittance(ν, f_total - A, A, 0.0)
         T_vs_A₂(A) = cavity_transmittance(ν, f_total - A, 0.0, A)
 
@@ -146,9 +147,12 @@ p_guess = [1 / 143.0, 1 / 72.0, 1.0]
 
 fit = curve_fit(model, times, y_data, p_guess)
 k₁_fit, k₂_fit, α_fit = fit.param
+k₁_error, k₂_error, α_error = standard_errors(fit)
 
 τ₁_fit = 1 / k₁_fit
 τ₂_fit = 1 / k₂_fit
+τ₁_error = k₁_error / k₁_fit^2
+τ₂_error = k₂_error / k₂_fit^2
 
 S₀_fit, S₁_fit, S₂_fit = population_fractions(times; k₁=k₁_fit, k₂=k₂_fit)
 A₀_fit, A₁_fit, A₂_fit = amplitudes_from_fractions(S₀_fit, S₁_fit, S₂_fit)
@@ -176,7 +180,25 @@ end
 ∂T_∂A₂_fit_norm = normalize(∂T_∂A₂_fit)
 ∂²T_∂A₁²_fit_norm = normalize(∂²T_∂A₁²_fit)
 
+fit.param
+sigma = standard_errors(fit)
 
+println("=" ^ 70)
+println()
+println("Kinetic Fit:")
+println("  k₁ = ", round(k₁_fit, digits=4), " ± ", round(k₁_error, digits=4), " ps⁻¹")
+println("  τ₁ = ", round(τ₁_fit, digits=2), " ± ", round(τ₁_error, digits=2), " ps")
+println("  α = ", round(α_fit, digits=3), " ± ", round(α_error, digits=3))
+println()
+println("Excited State Population:")
+println("  S₁(t=0) = ", S1_init)
+println("  S₁(t=1ps) = ", S₁_fit[1])
+println("  S₁(t=250ps) = ", S₁_fit[end])
+println()
+println("Fit Quality:")
+# println("  Residual norm = ", round(results.residual_norm, digits=4))
+# println("  R² = ", round(results.r_squared, digits=6))
+println("=" ^ 70)
 
 fig = Figure(size = (900, 1100))
 

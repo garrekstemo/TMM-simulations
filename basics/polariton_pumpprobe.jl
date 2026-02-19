@@ -1,6 +1,7 @@
 using TransferMatrix
 using RefractiveIndex
 using GLMakie
+include("../src/functions.jl")
 
 function groundstate(X, A₀, ω₀, Γ, n_bg)
     ε1 = dielectric_real.(X, A₀, ω₀, Γ) .+ n_bg^2
@@ -52,9 +53,9 @@ excited = Layer(λs, n_excited, k_excited, t_cav)
 nperiods = 5
 unit = [layer1, layer2]
 
-cavity = [air, repeat(unit, nperiods)..., Layer(λs, fill(n_bg, length(λs)), zeros(length(λs)), t_cav), repeat(reverse(unit), nperiods)..., caf2]
-probe = [caf2, repeat(unit, nperiods)..., ground, repeat(reverse(unit), nperiods)..., caf2]
-pump = [caf2, repeat(unit, nperiods)..., excited, repeat(reverse(unit), nperiods)..., caf2]
+cavity = [air, repeat(unit, nperiods)..., Layer(λs, fill(n_bg, length(λs)), zeros(length(λs)), t_cav), repeat(reverse(unit), nperiods)..., air]
+probe = [air, repeat(unit, nperiods)..., ground, repeat(reverse(unit), nperiods)..., air]
+pump = [air, repeat(unit, nperiods)..., excited, repeat(reverse(unit), nperiods)..., air]
 
 Tpp = []
 Tpp_excited = []
