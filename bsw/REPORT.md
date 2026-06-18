@@ -1,21 +1,21 @@
 # Designing a Ta₂O₅/SiO₂ Bloch surface wave at 800 nm — full report
 
 **Goal.** Design a layer structure that supports a clean TE **Bloch surface wave (BSW)**
-at λ = 800 nm, excited via Kretschmann coupling from a soda-lime glass substrate, for a
-colleague who was struggling to place the mode with a hand-rolled 2×2 Yeh matrix and was
-seeing interference fringes superimposed on her measured spectrum.
+at λ = 800 nm, excited via Kretschmann coupling from a soda-lime glass substrate. The
+starting point was a hand-rolled 2×2 Yeh-matrix design that struggled to place the mode
+and showed interference fringes superimposed on the measured spectrum.
 
-**What was done.** We (1) reproduced her design tool in the registered 4×4
-(Berreman/Passler) `TransferMatrix.jl` and verified the mode condition; (2) diagnosed
-*why* the nominal stack does not host an 800 nm BSW (the oblique-incidence gap blue-shift);
-(3) ran a **5-team multi-agent design + adversarial-verification workflow** to build an
-optimized structure from scratch, with three teams using a literature termination cap
-stack and two cap-free contrast teams; and (4) tuned the winning design to **critical
-coupling** and produced two pedagogical operating points (a deep-&-narrow sensing line and
-a forgiving alignment-tolerant line).
+**What was done.** Four steps: (1) the original design tool was reproduced in the
+registered 4×4 (Berreman/Passler) `TransferMatrix.jl` and the mode condition verified;
+(2) the reason the nominal stack does not host an 800 nm BSW was diagnosed (the
+oblique-incidence gap blue-shift); (3) a **5-team multi-agent design +
+adversarial-verification workflow** built an optimized structure from scratch — three
+teams using a literature termination cap stack, two as cap-free contrasts; and (4) the
+winning design was tuned to **critical coupling**, yielding two operating points (a
+deep-&-narrow sensing line and a forgiving alignment-tolerant line).
 
 > **Headline result.** The winning structure is a 5-period DBR whose period is the
-> colleague's 633 nm quarter-wave bilayer scaled up ×1.20 to compensate the oblique gap
+> source 633 nm quarter-wave bilayer scaled up ×1.20 to compensate the oblique gap
 > shift, terminated by a designed cap bilayer:
 >
 > ```
@@ -34,12 +34,12 @@ a forgiving alignment-tolerant line).
 ## Contents
 
 1. [What a Bloch surface wave is](#1-what-a-bloch-surface-wave-is)
-2. [The method: 4×4 transfer matrix and the mode condition](#2-the-method)
+2. [The method, and a 16-coefficient tutorial (where the 2×2 `E` lives)](#2-the-method)
 3. [The central design subtlety: the oblique gap blue-shift](#3-the-central-design-subtlety-the-oblique-gap-blue-shift)
 4. [The evaluation harness and success gates](#4-the-evaluation-harness-and-success-gates)
 5. [The 5-team design + verification workflow](#5-the-5-team-design--verification-workflow)
 6. [Results: five designs, adversarially verified](#6-results-five-designs-adversarially-verified)
-7. [What the cap stack buys (the colleague's question)](#7-what-the-cap-stack-buys)
+7. [What the cap stack buys](#7-what-the-cap-stack-buys)
 8. [Critical coupling: deep-&-narrow vs forgiving](#8-critical-coupling-deep--narrow-vs-forgiving)
 9. [Recommendation and how to use it](#9-recommendation-and-how-to-use-it)
 10. [Caveats and limitations](#10-caveats-and-limitations)
@@ -64,7 +64,7 @@ $$n_\text{eff} = \frac{\beta}{k_0} > 1, \qquad k_0 = \frac{2\pi}{\lambda},$$
 - **Mirror side — Bragg reflection.** The mode sits inside the **photonic band gap** of the
   periodic stack, so it cannot radiate into the mirror.
 
-Because n_eff > 1 the mode **cannot be excited from air**. You couple to it through a
+Because n_eff > 1 the mode **cannot be excited from air**. It is coupled through a
 high-index medium — here the soda-lime substrate (n ≈ 1.517 at 800 nm) in a **Kretschmann
 geometry** at an oblique internal angle θ. The in-plane index set by the substrate angle is
 
@@ -95,15 +95,15 @@ Berreman/Passler formulation), driven from the substrate side. The two observabl
 - `efield(λ, layers; θ)` — the **field profile** |E_y(z)|², used to confirm the mode peaks
   at the air surface (the test that separates a real BSW from a buried/grazing resonance).
 
-> **API note (cost us a debugging cycle).** `TransferMatrix.jl` uses the **unicode keyword
+> **API note (a debugging gotcha).** `TransferMatrix.jl` uses the **unicode keyword
 > `θ`**, not ASCII `theta`. `transfer(λ, layers; θ = …)`. Also `efield` is **not** safe to
 > call concurrently (concurrent allocation/GC under `-t auto` segfaults), so field
 > evaluations must run serially.
 
 ### 2.2 The TE mode condition: 2×2 `|E|=0` ↔ 4×4 `Γ[3,3]=0`
 
-The colleague's 2×2 Yeh method finds a surface/guided mode from the total transfer matrix
-$\begin{psmallmatrix}E&F\\G&H\end{psmallmatrix}$ via the condition **E = 0** — a finite
+The 2×2 Yeh method finds a surface/guided mode from the total transfer matrix
+$\left(\begin{smallmatrix}E&F\\G&H\end{smallmatrix}\right)$ via the condition **E = 0** — a finite
 outgoing field with no incoming wave, i.e. a pole of the scattering coefficient.
 
 The 4×4 method needs the equivalent element. From `TransferMatrix.calculate_tr`, for an
@@ -116,16 +116,79 @@ so the **TE mode condition is**
 
 $$\boxed{\,\Gamma_{33} = 0\,}$$
 
-— a pole of $t_{ss}$. This is the correct 4×4 translation of her 2×2 `E = 0`. (The s-pol
+— a pole of $t_{ss}$. This is the correct 4×4 translation of the 2×2 `E = 0`. (The s-pol
 block lands in `[3,3]` after the `Λ_1324` permutation inside `propagate`; the reproduction
 script gets the ordering right.) **The two methods are equivalent and the method is sound.**
-A 633 nm reproduction of her three-panel design tool (dispersion map, field profile,
+A 633 nm reproduction of the original three-panel design tool (dispersion map, field profile,
 coupling reflectance) is kept as a pedagogical reference — see
 [`scripts/bloch_surface_wave_dispersion.jl`](scripts/bloch_surface_wave_dispersion.jl) and
 the detailed writeup
 [`scripts/bloch_surface_wave_dispersion_analysis.md`](scripts/bloch_surface_wave_dispersion_analysis.md).
 
-![633 nm reproduction of the colleague's design tool](figures/bloch_surface_wave_dispersion.png)
+![633 nm reproduction of the original 2×2 design tool](figures/bloch_surface_wave_dispersion.png)
+
+### 2.3 The 16 coefficients of Γ — a short tutorial (where the 2×2 "E" lives)
+
+A recurring question is how the familiar **`E` coefficient of the 2×2 Yeh matrix**
+appears in the 4×4 method. The answer is exact and worth spelling out.
+
+**Why four components.** At one wavelength and one in-plane wavevector β, each isotropic
+medium supports **four partial waves**: two polarizations (s and p) × two propagation
+directions (forward +z, backward −z). The 4×4 system matrix **Γ** propagates that
+four-component amplitude vector across the whole stack — it is the direct generalization
+of the 2×2 characteristic matrix, which tracks one polarization's two directions. After
+`TransferMatrix.jl`'s internal reordering (the `Λ_1324` permutation), the four indices
+pair up as **1,2 = p-polarization** and **3,4 = s-polarization**.
+
+**Γ is block-diagonal for an isotropic, non-magnetic stack.** It splits into a p-pol 2×2
+(rows/cols 1,2) and an s-pol 2×2 (rows/cols 3,4); the eight off-block elements carry
+**s↔p conversion** and are identically zero unless the stack is anisotropic, magneto-optic,
+or in a conical mount. Computed on the winner stack at the BSW point, the cross-pol elements
+are exactly `0.0` (panel A below) — so the 4×4 problem really is two independent 2×2 Yeh
+problems sitting side by side.
+
+**Each 2×2 block *is* a Yeh matrix.** Writing the s-pol block as the Yeh matrix
+$\left(\begin{smallmatrix}E&F\\G&H\end{smallmatrix}\right)$, the identification is
+
+$$\begin{pmatrix} \Gamma_{33} & \Gamma_{34} \\ \Gamma_{43} & \Gamma_{44}\end{pmatrix}
+=\begin{pmatrix} E_s & F_s \\ G_s & H_s\end{pmatrix},
+\qquad
+\begin{pmatrix} \Gamma_{11} & \Gamma_{12} \\ \Gamma_{21} & \Gamma_{22}\end{pmatrix}
+=\begin{pmatrix} E_p & F_p \\ G_p & H_p\end{pmatrix}.$$
+
+From `TransferMatrix.calculate_tr`, with the cross terms zero the transmission/reflection
+coefficients reduce to exactly the 2×2 forms:
+
+$$t_{ss}=\frac{1}{\Gamma_{33}},\quad r_{ss}=\frac{\Gamma_{43}}{\Gamma_{33}}=\frac{G_s}{E_s};
+\qquad
+t_{pp}=\frac{1}{\Gamma_{11}},\quad r_{pp}=\frac{\Gamma_{21}}{\Gamma_{11}}=\frac{G_p}{E_p}.$$
+
+So the **2×2 Yeh `E` is the top-left element of each block**, and its zero is a mode (a pole
+of the transmission). The TE Bloch surface wave is therefore
+
+$$\boxed{\,E_s \equiv \Gamma_{33} = 0\,}\qquad(\text{the BSW; } \Gamma_{11}=0 \text{ would be its TM analog, absent here}).$$
+
+| element(s) | role | at the BSW (n_eff = 1.20) |
+|---|---|---|
+| `Γ[3,3]` = E_s | **TE transmission denominator; `=0` ⟺ BSW** | **0.062** (near zero — the mode) |
+| `Γ[4,3]` = G_s | TE reflection numerator (`r_ss = Γ[4,3]/Γ[3,3]`) | 0.008 (small → deep dip) |
+| `Γ[3,4]`, `Γ[4,4]` = F_s, H_s | rest of the TE 2×2 block | 12.8, 12.8 |
+| `Γ[1,1]` = E_p | TM transmission denominator (`=0` ⟺ TM mode) | 0.45 (no TM mode here) |
+| `Γ[2,1]`, `Γ[1,2]`, `Γ[2,2]` | rest of the TM 2×2 block | 0.45, 0.48, 0.46 |
+| the 8 off-block elements | s↔p conversion | **≡ 0** (isotropic, non-magnetic) |
+
+The reflectance dip the experiment measures is built from just two of these:
+$R_{ss}=|\Gamma_{43}/\Gamma_{33}|^2$. The BSW pole drives $\Gamma_{33}\!\to\!0$ (denominator),
+while *critical coupling* is the separate condition that the **numerator** $\Gamma_{43}$ also
+collapses, so the ratio — and hence $R_{ss}$ — approaches zero (here $R_{ss}\approx0.017$ on
+this grid; see §8 for the depth-vs-N story).
+
+![The 16 elements of Γ and the TE mode element Γ₃₃](figures/bsw_coefficients_800nm.png)
+
+*Panel A: the 4×4 magnitude map — block-diagonal, cross-pol blanked at ≈0. Panel B: |Γ₃₃|
+(TE) plunges toward zero at the BSW while |Γ₁₁| (TM) does not. Panel C: Re Γ₃₃ and Im Γ₃₃
+pass through ≈0 at the mode (the `E = 0` crossing). Panel D: what Γ₃₃ controls — the
+transmission pole `|t_ss| = 1/|Γ₃₃|` and the reflectance dip `R_ss`.*
 
 ---
 
@@ -146,10 +209,10 @@ internal angle grows). For the nominal stack:
 So **the DBR center wavelength and the BSW operating wavelength are not the same number.**
 A stack whose *normal-incidence* gap is at 800 nm hosts its BSW near ~680 nm; at 800 nm the
 gap has moved out of the excitable window and only a shallow near-grazing resonance remains
-(n_eff ≈ 1.46, θ ≈ 74°), which is not well confined. This is exactly the trap the colleague
+(n_eff ≈ 1.46, θ ≈ 74°), which is not well confined. This is exactly the trap the original design
 was hitting. See [`figures/bsw_banddiagram.png`](figures/bsw_banddiagram.png).
 
-**The fix.** To put the BSW at 800 nm you must make the *oblique* gap — not the normal one —
+**The fix.** Putting the BSW at 800 nm requires making the *oblique* gap — not the normal one —
 land at 800 nm. Two equivalent routes:
 
 1. **Uniform scaling.** Multiply every thickness by s ≈ 1.2–1.3 to slide the same
@@ -161,7 +224,7 @@ $$n_i\cos\theta_i\, t_i = \frac{\lambda}{4}, \qquad \cos\theta_i = \sqrt{1-\left
 \;\;\Longrightarrow\;\; t_i = \frac{\lambda}{4\,n_i\sqrt{1-(n_\text{eff}/n_i)^2}}.$$
 
 This is the `qw(n, neff)` helper in the harness. Both routes were used by different teams
-in the workflow; in practice the **scaled period** (route 1, anchored to the colleague's
+in the workflow; in practice the **scaled period** (route 1, anchored to the source design's
 known-good mode) proved far more reliable than building a period analytically from scratch
 (see §6, cappaper's diagnostic note).
 
@@ -178,7 +241,7 @@ directly comparable. Materials (only these): soda-lime substrate, SiO₂ (n ≈ 
 | `dip(layers)` | scans n_eff over the excitable window; returns the **minimum TE reflectance** and where it sits |
 | `confine(layers, neff)` | **field peak position** (nm from the air surface) and **outer-energy fraction** |
 | `gap_Rss(tH,tL,neff)` | reflectance of a 30-period mirror of the interior pair — confirms the n_eff is **inside the Bragg gap** |
-| `fringe_std(layers)` | std of the **normal-incidence transmittance ripple** over 700–900 nm — the fringes the colleague sees |
+| `fringe_std(layers)` | std of the **normal-incidence transmittance ripple** over 700–900 nm — the fringes seen in the measured spectrum |
 
 A design must pass **all four gates**:
 
@@ -212,14 +275,14 @@ Synth   →  rank by VERIFIED metrics; state plainly what the cap stack buys
 
 Each design flowed straight into its own verifier (a pipeline, so verification of an early
 design overlapped with the design of a later one). The five strategies — **3 with a
-termination cap bilayer** (because the colleague follows a paper that uses one) and **2
+termination cap bilayer** (because the source design follows a paper that uses one) and **2
 cap-free contrasts** to measure what the caps actually buy:
 
 | team | cap? | strategy |
 |---|---|---|
 | **cappaper** | ✓ | Literature cap-bilayer recipe: scale the period to land the oblique gap at 800 nm, then tune the two cap thicknesses as the primary surface-state knobs. |
 | **capoptim** | ✓ | Numerical optimization with caps: coarse-to-fine composite-loss search over period, spacer, both cap thicknesses, and N. |
-| **uscale** | ✓ | Uniform scaling of the colleague's *capped* design, then lightly refine spacer + caps. |
+| **uscale** | ✓ | Uniform scaling of the source *capped* design, then lightly refine spacer + caps. |
 | **amqwmin** | ✗ | Minimal-termination contrast: angle-matched quarter-wave DBR, **no** cap. Does a good BSW form without caps? |
 | **defect** | ✗ | Single-defect cap-free contrast: clean DBR + one tuned air-side defect layer; minimize fringes. |
 
@@ -248,19 +311,32 @@ self-reports), at the harness-standard 0.5 µm semi-infinite-layer convention.
 > amqwmin, ≈ 1.085 for defect), **not** at the claimed n_eff. That split is exactly the
 > mislabeling the verifier caught.
 
+The five designs, recomputed side by side:
+
+![Design comparison across the five teams](figures/bsw_team_comparison_800nm.png)
+
+*Panel A: the TE reflectance dips of the three genuine designs, each at its own n_eff —
+`cappaper` deepest, `capoptim` highest-angle and shallowest. Panel B: their field profiles
+all peak at the air surface (67–78 % confined). Panel C: the cap-free trap — `defect`'s
+field at its **claimed** n_eff = 1.225 is buried ~2040 nm deep in the substrate, while its
+**true** surface mode sits at n_eff ≈ 1.085. Panel D: the design space — confinement vs dip
+depth, marker size ∝ fringe; `cappaper` (bottom-right) combines the deepest dip with the
+best confinement. (Dip floors here use a per-design fine scan; capoptim resolves to ≈ 0.07,
+deeper than the workflow verifier's coarse-grid 0.165 — see §10 on grid sensitivity.)*
+
 ### The three genuine (capped) designs
 
-- **cappaper — winner.** Period = the colleague's 633 nm Ta₂O₅/SiO₂ quarter-wave bilayer
+- **cappaper — winner.** Period = the source 633 nm Ta₂O₅/SiO₂ quarter-wave bilayer
   scaled by **s = 1.20** → Ta₂O₅ 118.2 / SiO₂ 169.57 nm; substrate-side SiO₂ spacer 100 nm;
   **N = 5**; designed cap bilayer SiO₂ 12 / Ta₂O₅ 48 nm. The two cap thicknesses were swept
   as the primary surface-state knobs. Verifier: dip n_eff (1.2005) coincides with the
   surface-mode n_eff (1.2006) to 8×10⁻⁵ — the deep dip **is** the surface mode, no trap. The
   field is buried ~1700 nm deep everywhere except near n_eff = 1.20, where it jumps to the
   surface (frac 0.78) — a well-isolated mode. Its only weak metric is the **highest
-  fringe_std** (0.023), consistent with the colleague's observed ripple.
+  fringe_std** (0.023), consistent with the ripple observed in the measured spectrum.
   > *Design lesson from this team:* a from-scratch analytic angle-matched quarter-wave DBR
   > (tH = 116 / tL = 240 at n_eff = 1.20) produced **no surface state at all** — every field
-  > peaked ~3000 nm deep at the substrate. Only the colleague's **scaled-period** family hosted
+  > peaked ~3000 nm deep at the substrate. Only the source **scaled-period** family hosted
   > a genuine surface state. Anchor to a known-good mode and scale; don't build the period blind.
 
   ![Winner: independent verification, 3 panels](figures/bsw_winner_800nm.png)
@@ -276,8 +352,9 @@ self-reports), at the harness-standard 0.5 µm semi-infinite-layer convention.
 
 - **capoptim.** Pure numerical optimization (594 bounded evaluations of a composite loss)
   landed at n_eff = 1.339 (62°), highest confinement (0.78) and clean (0.013), but only
-  **moderately coupled** (dip 0.165 on the verifier's independent recompute — the team
-  self-reported 0.08; far from critical either way) and at the N = 4 floor. Notably the
+  **moderately coupled**. (The exact dip depth is grid-sensitive: the workflow verifier's
+  coarse grid gave 0.165, the team self-reported 0.08, and a fine local re-scan resolves the
+  floor to ≈ 0.07 — far from critical on any of these.) It also runs at the N = 4 floor. Notably the
   raw composite-loss minimum drove the SiO₂ cap to zero and found a light-line-edge state; a
   dedicated cap-bilayer + critical-coupling refinement stage was needed to recover a genuine
   bilayer design. (This is the cautionary tale that motivates the standalone optimization
@@ -303,8 +380,8 @@ but note **both true cap-free modes are pinned near the air light line (n_eff �
 
 ## 7. What the cap stack buys
 
-This was the colleague's actual question — the cap bilayer she copied from a paper was
-adding fringes to her spectrum and she wasn't sure it was earning its keep. Comparing the
+This is the motivating question — the cap bilayer copied from a paper was adding fringes
+to the measured spectrum, and whether it was earning its keep was unclear. Comparing the
 verified numbers of the three capped designs against the two cap-free modes **at the n_eff
 where they are actually surface-confined** (the fairest physical comparison):
 
@@ -331,7 +408,7 @@ effectively necessary for *placement*:**
 - **The cost:** fringe ripple. cappaper's 0.023 is the worst in the set. **But** uscale
   (0.011) and capoptim (0.013) show the fringe penalty **scales with cap thickness/index
   contrast** — a thin cap is not fringe-heavy. The fringes are tunable down, not an
-  unavoidable tax. (If the colleague's fringes are severe, thin the high-index cap.)
+  unavoidable tax. (If the measured fringes are severe, thin the high-index cap.)
 
 ---
 
@@ -372,8 +449,17 @@ in the gap with a Bloch decay constant κ_B per period, so the power leak rate i
 $$\gamma_e(N) \propto e^{-2\kappa_B N}.$$
 
 Each added period multiplies γₑ by the same factor while γᵢ barely changes — so sweeping N
-slides γₑ down through γᵢ and walks you across the table. The substrate-side SiO₂ spacer is a
-fine phase trim on top. Sweeping the **cappaper family** (same period + cap bilayer, vary N
+slides γₑ down through γᵢ and moves the design across the table. The substrate-side SiO₂ spacer is a
+fine phase trim on top. Sweeping N on the cappaper family makes this concrete:
+
+![Critical coupling vs number of periods](figures/bsw_critical_coupling_800nm.png)
+
+*Panel E: the on-resonance dip R_min traces the classic coupling curve — over-coupled at
+N = 3,4 (γₑ > γᵢ), a sharp minimum at the **critical** N = 5, and back up (under-coupled) at
+N = 6,7. Panel F: the angular FWHM falls monotonically with N, because more periods slow the
+leak rate γₑ and sharpen the line (raising Q).*
+
+Sweeping the **cappaper family** (same period + cap bilayer, vary N
 + spacer) on the lossy stack locks two useful operating points:
 
 | | **Deep & narrow** | **Forgiving** |
@@ -425,7 +511,7 @@ A practical pattern: **prototype and align on the forgiving design, then switch 
 & narrow one for the final measurement.** Both are the same period and cap bilayer, so the
 deposition recipe is shared; only the period count and spacer change.
 
-**Recipe to lock critical coupling** (if you re-tune for a different λ, loss, or surface load):
+**Recipe to lock critical coupling** (when re-tuning for a different λ, loss, or surface load):
 
 1. Fix the period and cap bilayer (these set the gap and place the surface state at
    n_eff ≈ 1.20).
@@ -453,10 +539,11 @@ julia --project=. -t auto bsw/scripts/bsw_two_regimes_800nm.jl
 1. **Loss is mandatory in the model.** With k = 0 the only open channel is the substrate; a
    lossless single-port resonator must reflect *all* power (|r| = 1), so a "dip" computed
    without loss is a numerical artifact at the pole, not a real absorption dip (energy check:
-   Rss + Tss ≈ 0.002 ≠ 1). We use Ta₂O₅ k = 2×10⁻⁴; **always tune coupling on the lossy
-   model.** Only the dip *position* is meaningful lossless — never its depth. The *exact*
-   dip depth is also mildly grid-sensitive near a sharp critical pole (the winner's dip reads
-   0.0080 on the brief's 500-point n_eff grid vs 0.0097 on a 2000-point grid); we quote
+   Rss + Tss ≈ 0.002 ≠ 1). The model uses Ta₂O₅ k = 2×10⁻⁴; **always tune coupling on the
+   lossy model.** Only the dip *position* is meaningful lossless — never its depth. The
+   *exact* dip depth is also mildly grid-sensitive near a sharp critical pole (the winner's
+   dip reads 0.0080 on the brief's 500-point n_eff grid vs 0.0097 on a 2000-point grid); it is
+   quoted as
    "≈ 0.008" — the physics conclusion (near-critical) is robust, the third digit is not.
 
 2. **The k value is an assumption.** The reported dip depths depend on the assumed Ta₂O₅ loss
@@ -467,7 +554,7 @@ julia --project=. -t auto bsw/scripts/bsw_two_regimes_800nm.jl
 
 3. **`fringe_std` is a normal-incidence proxy** for the ripple seen in a transmission/
    reflection spectrum. It captures the trend (thicker/higher-contrast caps → more fringes)
-   but is not a full angular-spectrum model of the colleague's exact measurement.
+   but is not a full angular-spectrum model of the exact measurement.
 
 4. **Semi-infinite-layer convention.** The submitted JSON layer lists wrote the semi-infinite
    substrate/air as 500 µm; fed literally to `efield` that degenerates the field grid
@@ -491,13 +578,15 @@ julia --project=. -t auto bsw/scripts/bsw_two_regimes_800nm.jl
 bsw/
 ├── REPORT.md                                   ← this document
 ├── scripts/
-│   ├── bloch_surface_wave_dispersion.jl        633 nm reproduction of her design tool (reference)
+│   ├── bloch_surface_wave_dispersion.jl        633 nm reproduction of the original 2×2 tool (reference)
 │   ├── bloch_surface_wave_dispersion_analysis.md   method + oblique-gap writeup (7 sections)
 │   ├── bsw_design_800nm.jl                      uniform-scale (s=1.25) 800 nm redesign
 │   ├── bsw_winner_800nm.jl                      independent verification of the workflow winner
 │   ├── bsw_two_regimes_800nm.jl                 critical-coupling sweep → deep-&-narrow + forgiving
 │   ├── bsw_coupling_pedagogy.md                 coupled-mode-theory explainer (equations)
-│   └── bsw_optimization_demo.jl                 dependency-free numerical-optimization demo
+│   ├── bsw_optimization_demo.jl                 dependency-free numerical-optimization demo
+│   ├── bsw_coefficients_800nm.jl                16-coefficient tutorial figure (§2.3)
+│   └── bsw_extra_figures_800nm.jl               team-comparison + critical-coupling figures
 ├── figures/
 │   ├── bloch_surface_wave_dispersion.{png,pdf}  633 nm reproduction (3 panels)
 │   ├── bsw_banddiagram.png                      oblique gap blue-shift / band edges
@@ -505,6 +594,9 @@ bsw/
 │   ├── bsw_winner_800nm.png                     winner: dip / field / spectrum
 │   ├── bsw_two_regimes_800nm.png                deep-&-narrow vs forgiving (side by side)
 │   ├── bsw_deepnarrow_800nm.png                 critically coupled winner (4 panels)
+│   ├── bsw_coefficients_800nm.png               the 16 Γ elements + Γ₃₃ mode condition (§2.3)
+│   ├── bsw_team_comparison_800nm.png            five-team comparison (dips/fields/trap/space)
+│   ├── bsw_critical_coupling_800nm.png          R_min & FWHM vs number of periods
 │   └── bsw_fancheck.png                         Re(E)/|E| dispersion-map sanity check
 └── scratch/                                     37 diagnostic scripts (bsw_*.jl, wf2_*.jl):
     band-diagram, gap checks, energy check, design searches, per-team workflow

@@ -16,7 +16,7 @@ coupled winner).
 
 The structure is `substrate | SiO₂ spacer | [Ta₂O₅/SiO₂]×N | cap bilayer | air`. The
 surface wave lives at the air interface (its field peaks there, ~78 % of the energy in
-the outer layers). We excite it from the substrate through the Bragg mirror. Once
+the outer layers). It is excited from the substrate through the Bragg mirror. Once
 excited, the stored energy leaves by exactly two routes:
 
 - **radiative leakage back to the substrate**, at rate $\gamma_e$ — it tunnels back
@@ -43,7 +43,7 @@ In steady state the **reflection coefficient** is
 $$r(\omega) = \frac{s_-}{s_+}
 = \frac{i(\omega-\omega_0) + (\gamma_i-\gamma_e)}{i(\omega-\omega_0) + (\gamma_i+\gamma_e)} .$$
 
-Two numbers fall out of this and are all you need:
+Two numbers fall out of this and are all that is needed:
 
 $$\boxed{\;R_{\min} = \left(\frac{\gamma_i-\gamma_e}{\gamma_i+\gamma_e}\right)^{2}\;}
 \qquad
@@ -60,9 +60,9 @@ their *sum*:
 | **critical** | $\gamma_e=\gamma_i$ | **$R_{\min}=0$** (perfect) | medium |
 | over-coupled | $\gamma_e>\gamma_i$ | shallow ($R_{\min}>0$) | broad |
 
-(We scan the coupling **angle** at fixed wavelength, so the resonance is really in the
+(The coupling **angle** is scanned at fixed wavelength, so the resonance is really in the
 in-plane wavevector $\beta=n_\text{eff}k_0$; replace $\omega-\omega_0$ by
-$v_g(\beta-\beta_0)$ and the algebra is identical. That is why we quote the width as an
+$v_g(\beta-\beta_0)$ and the algebra is identical. That is why the width is quoted as an
 **angular** FWHM $\Delta\theta$ and a momentum quality factor
 $Q=n_\text{eff}/\Delta n_\text{eff}$.)
 
@@ -79,7 +79,7 @@ $$\gamma_e(N) \;\propto\; e^{-2\kappa_B N}.$$
 
 Each added period multiplies $\gamma_e$ by the same factor $e^{-2\kappa_B}$. Meanwhile
 $\gamma_i$ (absorption) barely changes with $N$. So sweeping $N$ slides $\gamma_e$ down
-through $\gamma_i$ and walks you across the table above. The substrate-side SiO₂ spacer
+through $\gamma_i$ and moves the design across the table above. The substrate-side SiO₂ spacer
 is a **fine phase trim** on top — it nudges the field overlap with the leaky channel
 without changing the period count.
 
@@ -97,7 +97,7 @@ BSW *sensor* transduces.
 
 > **Why a tiny bit of loss is mandatory in the model.** With $k=0$ the only open channel
 > is the substrate; a lossless single-port resonator must reflect *all* the power
-> ($|r|=1$), so the "dip" you would compute is a numerical artifact at the pole, not a
+> ($|r|=1$), so the computed "dip" is a numerical artifact at the pole, not a
 > real absorption dip. Always tune coupling on the **lossy** model.
 
 ---
@@ -151,8 +151,8 @@ A practical pattern: prototype and align on the **forgiving** design, then switc
 1. Fix the period and cap bilayer (they set the gap and the surface state at
    $n_\text{eff}\approx1.20$ — see [`bloch_surface_wave_dispersion_analysis.md`](bloch_surface_wave_dispersion_analysis.md) §5–7).
 2. Sweep $N$ on the **lossy** stack and watch $R_{\min}$: it deepens toward 0 as
-   $\gamma_e\!\downarrow\!\gamma_i$, hits the floor at critical, then rises again as you
-   under-couple. Here that floor is $N=5$.
+   $\gamma_e\!\downarrow\!\gamma_i$, hits the floor at critical, then rises again as the stack
+   under-couples. Here that floor is $N=5$.
 3. At that $N$, sweep the substrate spacer (~60–160 nm) and keep the point with the
    deepest dip whose field still peaks within ~60 nm of the air surface.
 4. Re-verify independently (gap $R\!\ge\!0.98$, surface confinement, $R_{\min}$) — the

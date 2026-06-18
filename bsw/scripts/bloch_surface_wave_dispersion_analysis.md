@@ -1,7 +1,7 @@
 # Bloch surface waves on a truncated Ta₂O₅/SiO₂ DBR — analysis & design notes
 
 Companion to [`bloch_surface_wave_dispersion.jl`](bloch_surface_wave_dispersion.jl).
-That script reproduces a colleague's slides (a TE Bloch surface wave, BSW, designed
+That script reproduces a reference design (a TE Bloch surface wave, BSW, laid out
 with a hand-rolled 2×2 Yeh matrix) using the registered 4×4 (Berreman/Passler)
 `TransferMatrix.jl`. This note explains what it computes, what is and isn't
 physically accurate, and the design subtlety that makes the structure hard to get
@@ -21,7 +21,7 @@ is confined by two different mechanisms acting on the two sides:
 - **Mirror side:** the mode sits inside the **photonic band gap** of the periodic
   stack, so it cannot radiate into the mirror (Bragg reflection).
 
-Because `n_eff > 1`, the mode cannot be excited from air. You couple to it through a
+Because `n_eff > 1`, the mode cannot be excited from air. It is coupled through a
 high-index medium — here the **soda-lime substrate** (`n ≈ 1.52`) in a Kretschmann
 geometry (slide 7). That requires `1 < n_eff < n_substrate`, i.e. a real angle in the
 substrate but evanescent in air.
@@ -30,20 +30,20 @@ substrate but evanescent in air.
 
 ## 2. What the script computes (3 panels)
 
-| Panel | Quantity | Colleague's slide |
+| Panel | Quantity | Reference slide |
 |---|---|---|
 | A | TE surface-mode **dispersion condition** vs SiO₂ termination thickness `a` and β | Slide 6 left ("SiO₂ thickness vs β") |
 | B | TE **field profile** \|E_y\|² at the design `a₀ = 159.7 nm` | Slide 6 right / slide 4 |
 | C | TE **reflectance** coupling in from the substrate | Slide 7 geometry |
 
 Its purpose is a **layer-design tool**: fix the wavelength, then read off the SiO₂
-spacer thickness `a` that places a surface mode where you want it in `(a, β)`.
+spacer thickness `a` that places a surface mode at a chosen point in `(a, β)`.
 
 ---
 
 ## 3. The dispersion condition: 2×2 `|E|=0` ↔ 4×4 `Γ[3,3]=0`
 
-The colleague's 2×2 Yeh method (slide 5) finds a guided/surface mode from the total
+The 2×2 Yeh method (slide 5) finds a guided/surface mode from the total
 transfer matrix `(E F; G H)` via **`E = 0`** — the condition for a finite outgoing
 field with no incoming wave (a pole of the scattering coefficient).
 
@@ -55,7 +55,7 @@ t_ss = Γ[1,1] / (Γ[1,1]·Γ[3,3] − Γ[1,3]·Γ[3,1])  →  1/Γ[3,3]
 ```
 
 so the **TE (s-pol) mode condition is `Γ[3,3] = 0`** — a pole of `t_ss`. This is the
-correct 4×4 translation of her `E = 0`. (Note the non-obvious index ordering: after
+correct 4×4 translation of the 2×2 `E = 0`. (Note the non-obvious index ordering: after
 the `Λ_1324` permutation in `propagate`, s-pol lives in the `[3,3]` block. The script
 gets this right.) **Verdict: the method is sound.**
 
@@ -91,7 +91,7 @@ BSW at **~650–720 nm**, *not* at 800 nm. At 800 nm the gap has moved out of th
 excitable `1 < n_eff < 1.52` window, leaving only a shallow near-grazing resonance
 (`n_eff ≈ 1.46`, θ ≈ 74°) that is not well confined.
 
-**To put a BSW at 800 nm you must scale the period up** (~15–30%, thicker layers) so
+**Putting a BSW at 800 nm requires scaling the period up** (~15–30%, thicker layers) so
 that the *oblique* gap — not the normal one — lands at 800 nm. The principled recipe
 is an **angle-matched quarter-wave**: choose a target `n_eff`, then set
 
@@ -106,15 +106,15 @@ so the gap center is at λ for that angle. See §7 for the resulting design.
 ## 6. Caveats of the reproduction (read before trusting numbers)
 
 1. **The wavelength λ = 633 nm was guessed.** The script back-solved it from the
-   β-axis range, not from the colleague's design. It happens to land in the
-   angle-shifted gap (so it's physically valid), but it is **not her intended 800 nm**.
+   β-axis range, not from the original design. It happens to land in the
+   angle-shifted gap (so it's physically valid), but it is **not the intended 800 nm**.
    The whole map moves with λ.
 
 2. **Panel A plots `Re(E) = 0`, not `|E| = 0`.** It contours
    `Re(Γ[3,3])/|Γ[3,3]| = 0`. For a leaky mode `Γ[3,3]` is complex and never exactly
    zero, so this proxy draws a contour at **every Fabry–Pérot phase crossing** — hence
    the many cyan lines, not one clean dispersion curve. The actual BSW must be picked
-   out by the reflectance feature (panel C). Her real-arithmetic 2×2 `E = 0` for a
+   out by the reflectance feature (panel C). The real-arithmetic 2×2 `E = 0` for a
    bound mode is cleaner — a likely source of map-to-map discrepancies.
 
 3. **Lossless reflectance "dips" are not physically meaningful in depth.** The
@@ -130,11 +130,11 @@ so the gap center is at λ for that angle. See §7 for the resulting design.
    lossless calculation — not its depth.
 
 4. **Minor:** the periodic SiO₂ is derived as the quarter-wave partner
-   `t_L = t_H·nH/nL` (≈142.7 nm at 633 nm), not the colleague's 136.9 nm.
+   `t_L = t_H·nH/nL` (≈142.7 nm at 633 nm), not the original 136.9 nm.
 
 **Bottom line.** The method (Γ[3,3]=0), the geometry (substrate-side Kretschmann
 coupling), and the field physics are all correct, and the code does generate a real
-BSW. The two things that keep it from faithfully reproducing her *intended* result are
+BSW. The two things that keep it from faithfully reproducing the *intended* result are
 inputs, not bugs: the **wavelength is a guess**, and the **dispersion map and the
 reflectance-dip depth need the `|E|=0` and loss corrections** above.
 
@@ -144,7 +144,7 @@ reflectance-dip depth need the `|E|=0` and loss corrections** above.
 
 Script: [`bsw_design_800nm.jl`](bsw_design_800nm.jl) → `../figures/bsw_design_800nm.png`.
 
-The colleague's structure already hosts a *surface-confined* BSW (just at the wrong
+The original structure already hosts a *surface-confined* BSW (just at the wrong
 wavelength), so the cleanest fix is **uniform scaling**: multiply every layer
 thickness by `s` to slide the same mode to 800 nm. A scan over `s`
 (`../scratch/bsw_uniformscale.jl`) shows surface-confined modes (field peak within
@@ -173,7 +173,7 @@ shows a genuine BSW dip (depth 0.14 with k_Ta₂O₅ = 2e-4).
   vs loss). Tune these — together with the real material loss — for critical coupling
   (a deep dip), as in §6 caveat 3.
 - **Note:** the periodic SiO₂ here is the equal-optical-thickness quarter-wave partner
-  (`n_H t_H = n_L t_L`), matching the colleague's design style. An *angle-matched*
+  (`n_H t_H = n_L t_L`), matching the original design style. An *angle-matched*
   quarter-wave (§5) for a target n_eff is an alternative that pins the gap center more
   precisely (e.g. n_eff = 1.20 → Ta₂O₅ 116 / SiO₂ 240 nm), at the cost of a much
   thicker SiO₂ layer.
