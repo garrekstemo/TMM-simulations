@@ -28,3 +28,22 @@ untracked_refractiveindex/
 .history
 .ionide
 
+# Generated figures and binary artifacts (regenerable from the scripts)
+*.png
+*.pdf
+*.jpg
+*.jpeg
+*.gif
+*.tif
+*.tiff
+*.mp4
+*.mov
+# Large data blobs
+*.jld2
+*.jld
+*.mat
+*.h5
+*.hdf5
+*.bson
+*.npz
+
