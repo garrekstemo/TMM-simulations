@@ -3,6 +3,7 @@
 *.jl.mem
 docs/build/
 Manifest.toml
+LocalPreferences.toml
 .DS_Store
 
 scratch/
@@ -31,6 +32,8 @@ untracked_refractiveindex/
 # Generated figures and binary artifacts (regenerable from the scripts)
 *.png
 *.pdf
+*.svg
+*.eps
 *.jpg
 *.jpeg
 *.gif
