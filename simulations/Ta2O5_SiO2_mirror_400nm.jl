@@ -55,7 +55,8 @@ layers = [air, repeat(unit, period)..., abs, reverse(repeat(unit, period))..., a
 Tpp = []
 Rpp = []
 for λ in λs
-    Tpp_, Tss_, Rpp_, Rss_ = calculate_tr(λ, layers)
+    tr_layers = transfer(λ, layers)
+    Tpp_, Tss_, Rpp_, Rss_ = tr_layers.Tpp, tr_layers.Tss, tr_layers.Rpp, tr_layers.Rss
     push!(Rpp, Rpp_)
     push!(Tpp, Tpp_)
 end

@@ -51,13 +51,16 @@ Tpp_iso = []
 Tpp_para = []
 Tpp_perp = []
 for λ in λs
-    Tpp_, Tss_, Rpp_, Rss_ = calculate_tr(λ, layers_iso)
+    tr_layers_iso = transfer(λ, layers_iso)
+    Tpp_, Tss_, Rpp_, Rss_ = tr_layers_iso.Tpp, tr_layers_iso.Tss, tr_layers_iso.Rpp, tr_layers_iso.Rss
     push!(Tpp_iso, Tpp_)
 
-    Tpp_, Tss_, Rpp_, Rss_ = calculate_tr(λ, layers_para)
+    tr_layers_para = transfer(λ, layers_para)
+    Tpp_, Tss_, Rpp_, Rss_ = tr_layers_para.Tpp, tr_layers_para.Tss, tr_layers_para.Rpp, tr_layers_para.Rss
     push!(Tpp_para, Tpp_)
 
-    Tpp_, Tss_, Rpp_, Rss_ = calculate_tr(λ, layers_perp)
+    tr_layers_perp = transfer(λ, layers_perp)
+    Tpp_, Tss_, Rpp_, Rss_ = tr_layers_perp.Tpp, tr_layers_perp.Tss, tr_layers_perp.Rpp, tr_layers_perp.Rss
     push!(Tpp_perp, Tpp_)
 end
 
@@ -83,13 +86,16 @@ Tpp_iso_cav = []
 Tpp_para_cav = []
 Tpp_perp_cav = []
 for λ in λs
-    Tpp_, Tss_, Rpp_, Rss_ = calculate_tr(λ, cav_iso)
+    tr_cav_iso = transfer(λ, cav_iso)
+    Tpp_, Tss_, Rpp_, Rss_ = tr_cav_iso.Tpp, tr_cav_iso.Tss, tr_cav_iso.Rpp, tr_cav_iso.Rss
     push!(Tpp_iso_cav, Tpp_)
 
-    Tpp_, Tss_, Rpp_, Rss_ = calculate_tr(λ, cav_para)
+    tr_cav_para = transfer(λ, cav_para)
+    Tpp_, Tss_, Rpp_, Rss_ = tr_cav_para.Tpp, tr_cav_para.Tss, tr_cav_para.Rpp, tr_cav_para.Rss
     push!(Tpp_para_cav, Tpp_)
 
-    Tpp_, Tss_, Rpp_, Rss_ = calculate_tr(λ, cav_perp)
+    tr_cav_perp = transfer(λ, cav_perp)
+    Tpp_, Tss_, Rpp_, Rss_ = tr_cav_perp.Tpp, tr_cav_perp.Tss, tr_cav_perp.Rpp, tr_cav_perp.Rss
     push!(Tpp_perp_cav, Tpp_)
 end
 

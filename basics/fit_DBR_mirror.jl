@@ -27,7 +27,8 @@ layers = [caf2, repeat(unit, n_periods)..., air]
 
 Tp = []
 for λ in λs
-    Tp_, Ts, Rp, Rs = calculate_tr(λ, layers)
+    tr_layers = transfer(λ, layers)
+    Tp_, Ts, Rp, Rs = tr_layers.Tpp, tr_layers.Tss, tr_layers.Rpp, tr_layers.Rss
     push!(Tp, Tp_)
 end
 
@@ -43,7 +44,8 @@ function errorf(λ, p)
     unit = [tio2, sio2]
     layers = [caf2, repeat(unit, n_periods)..., air]
 
-    Tp, Ts, Rp, Rs = calculate_tr(λ, layers)
+    tr_layers = transfer(λ, layers)
+    Tp, Ts, Rp, Rs = tr_layers.Tpp, tr_layers.Tss, tr_layers.Rpp, tr_layers.Rss
     return Tp
 end
 

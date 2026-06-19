@@ -32,7 +32,8 @@ for period in nperiods
     Tpp = []
     Rpp = []
     for λ in λs
-        Tpp_, Tss_, Rpp_, Rss_ = calculate_tr(λ, layers)
+        tr_layers = transfer(λ, layers)
+        Tpp_, Tss_, Rpp_, Rss_ = tr_layers.Tpp, tr_layers.Tss, tr_layers.Rpp, tr_layers.Rss
         push!(Tpp, Tpp_)
         push!(Rpp, Rpp_)
     end

@@ -62,9 +62,12 @@ Tpp_excited = []
 Tpp_cav = []
 pumpprobe = []
 for λ in λs
-    Tpp_, Tss_, Rpp_, Rss_ = calculate_tr(λ, probe)
-    Tpp_ex, Tss_ex, Rpp_ex, Rss_ex = calculate_tr(λ, pump)
-    Tpp_c, Tss_c, Rpp_c, Rss_c = calculate_tr(λ, cavity)
+    tr_probe = transfer(λ, probe)
+    Tpp_, Tss_, Rpp_, Rss_ = tr_probe.Tpp, tr_probe.Tss, tr_probe.Rpp, tr_probe.Rss
+    tr_pump = transfer(λ, pump)
+    Tpp_ex, Tss_ex, Rpp_ex, Rss_ex = tr_pump.Tpp, tr_pump.Tss, tr_pump.Rpp, tr_pump.Rss
+    tr_cavity = transfer(λ, cavity)
+    Tpp_c, Tss_c, Rpp_c, Rss_c = tr_cavity.Tpp, tr_cavity.Tss, tr_cavity.Rpp, tr_cavity.Rss
     diff = Tpp_ex .- Tpp_
     push!(Tpp, Tpp_)
     push!(Tpp_excited, Tpp_ex)

@@ -55,9 +55,12 @@ for δ in detunings
     Tpp_mol = []
 
     for λ in λs
-        Tpp_, Tss_, Rpp_, Rss_ = calculate_tr(λ, probe)
-        Tpp_c, Tss_c, Rpp_c, Rss_c = calculate_tr(λ, cavity)
-        Tpp_m, Tss_m, Rpp_m, Rss_m = calculate_tr(λ, molecule)
+        tr_probe = transfer(λ, probe)
+        Tpp_, Tss_, Rpp_, Rss_ = tr_probe.Tpp, tr_probe.Tss, tr_probe.Rpp, tr_probe.Rss
+        tr_cavity = transfer(λ, cavity)
+        Tpp_c, Tss_c, Rpp_c, Rss_c = tr_cavity.Tpp, tr_cavity.Tss, tr_cavity.Rpp, tr_cavity.Rss
+        tr_molecule = transfer(λ, molecule)
+        Tpp_m, Tss_m, Rpp_m, Rss_m = tr_molecule.Tpp, tr_molecule.Tss, tr_molecule.Rpp, tr_molecule.Rss
 
         push!(Tpp, Tpp_)
         push!(Tpp_cav, Tpp_c)

@@ -41,14 +41,16 @@ layers_abs = [air, repeat(unit, nperiods)..., medium_abs, repeat(reverse(unit), 
 Tp_empty = []
 Tp_abs = []
 for λ in λs
-    Tp_, Ts_, Rp_, Rs_ = calculate_tr(λ, layers_empty)
+    tr_layers_empty = transfer(λ, layers_empty)
+    Tp_, Ts_, Rp_, Rs_ = tr_layers_empty.Tpp, tr_layers_empty.Tss, tr_layers_empty.Rpp, tr_layers_empty.Rss
     push!(Tp_empty, Tp_)
 
-    Tp_, Ts_, Rp_, Rs_ = calculate_tr(λ, layers_abs)
+    tr_layers_abs = transfer(λ, layers_abs)
+    Tp_, Ts_, Rp_, Rs_ = tr_layers_abs.Tpp, tr_layers_abs.Tss, tr_layers_abs.Rpp, tr_layers_abs.Rss
     push!(Tp_abs, Tp_)
 end
 
-field = electric_field(λ_center, layers_empty, 0.0)
+field = efield(λ_center, layers_empty; θ=0.0)
 
 
 fig = Figure(size = (600, 1200))

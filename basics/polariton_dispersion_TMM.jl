@@ -40,7 +40,7 @@ nperiods = 6
 unit = [l1, l2]
 layers = [air, repeat(unit, nperiods)..., lorentzian, repeat(reverse(unit), nperiods)..., air]
 
-res = angle_resolved(λs, deg2rad.(θs), layers)
+res = sweep_angle(λs, deg2rad.(θs), layers)
 
 ##
 fig = Figure(size = (500, 600), )#backgroundcolor = :transparent)

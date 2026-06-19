@@ -40,7 +40,7 @@ unit = [tio2, sio2]
 layers_empty = [air, repeat(unit, nperiods)..., medium_empty, repeat(reverse(unit), nperiods)..., air]
 layers_abs = [air, repeat(unit, nperiods)..., medium_abs, repeat(reverse(unit), nperiods)..., air]
 
-res = tune_thickness(λs, thicknesses, layers_abs, 8)
+res = sweep_thickness(λs, thicknesses, layers_abs, 8)
 propertynames(res)
 
 

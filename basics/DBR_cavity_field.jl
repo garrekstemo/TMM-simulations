@@ -22,11 +22,12 @@ layers = [air, repeat(unit, nperiods)..., air, repeat(reverse(unit), nperiods)..
 
 Tp = []
 for λ in λs
-    Tp_, Ts_, Rp_, Rs_ = calculate_tr(λ, layers)
+    tr_layers = transfer(λ, layers)
+    Tp_, Ts_, Rp_, Rs_ = tr_layers.Tpp, tr_layers.Tss, tr_layers.Rpp, tr_layers.Rss
     push!(Tp, Tp_)
 end
-# field = electric_field(λ_center, layers)
-field = electric_field(10^4 / 1678, layers)
+# field = efield(λ_center, layers)
+field = efield(10^4 / 1678, layers)
 layers[1].dispersion(4.5)
 
 function get_refractive_indices(λ, layers)

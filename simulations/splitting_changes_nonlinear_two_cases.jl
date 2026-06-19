@@ -53,8 +53,10 @@ Tpp = []
 Tpp_reduced = []
 
 for λ in λs
-    Tpp_, Tss_, Rpp_, Rss_ = calculate_tr(λ, probe)
-    Tpp_red, Tss_red, Rpp_red, Rss_red = calculate_tr(λ, pump)
+    tr_probe = transfer(λ, probe)
+    Tpp_, Tss_, Rpp_, Rss_ = tr_probe.Tpp, tr_probe.Tss, tr_probe.Rpp, tr_probe.Rss
+    tr_pump = transfer(λ, pump)
+    Tpp_red, Tss_red, Rpp_red, Rss_red = tr_pump.Tpp, tr_pump.Tss, tr_pump.Rpp, tr_pump.Rss
 
     push!(Tpp, Tpp_)
     push!(Tpp_reduced, Tpp_red)

@@ -24,8 +24,8 @@ mirror = [air, repeat(dbr_unit, nperiods)..., air]
 λs = 0.78:0.001:1.3
 νs = 10^4 ./ λs
 θs = [0, 20]
-res = angle_resolved(λs, deg2rad.(θs), layers)
-mirror_res = angle_resolved(λs, deg2rad.(θs), mirror)
+res = sweep_angle(λs, deg2rad.(θs), layers)
+mirror_res = sweep_angle(λs, deg2rad.(θs), mirror)
 
 
 

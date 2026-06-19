@@ -82,13 +82,18 @@ for δ in detunings
     nocav_pump = [air, excited, air]
 
     for λ in λs
-        Tpp_, Tss_, Rpp_, Rss_ = calculate_tr(λ, probe)
-        Tpp_ex, Tss_ex, Rpp_ex, Rss_ex = calculate_tr(λ, pump)
-        Tpp_c, Tss_c, Rpp_c, Rss_c = calculate_tr(λ, cavity)
+        tr_probe = transfer(λ, probe)
+        Tpp_, Tss_, Rpp_, Rss_ = tr_probe.Tpp, tr_probe.Tss, tr_probe.Rpp, tr_probe.Rss
+        tr_pump = transfer(λ, pump)
+        Tpp_ex, Tss_ex, Rpp_ex, Rss_ex = tr_pump.Tpp, tr_pump.Tss, tr_pump.Rpp, tr_pump.Rss
+        tr_cavity = transfer(λ, cavity)
+        Tpp_c, Tss_c, Rpp_c, Rss_c = tr_cavity.Tpp, tr_cavity.Tss, tr_cavity.Rpp, tr_cavity.Rss
 
         # Calculate non-cavity transmission
-        Tpp_nc, Tss_nc, Rpp_nc, Rss_nc = calculate_tr(λ, nocav_probe)
-        Tpp_nc_ex, Tss_nc_ex, Rpp_nc_ex, Rss_nc_ex = calculate_tr(λ, nocav_pump)
+        tr_nocav_probe = transfer(λ, nocav_probe)
+        Tpp_nc, Tss_nc, Rpp_nc, Rss_nc = tr_nocav_probe.Tpp, tr_nocav_probe.Tss, tr_nocav_probe.Rpp, tr_nocav_probe.Rss
+        tr_nocav_pump = transfer(λ, nocav_pump)
+        Tpp_nc_ex, Tss_nc_ex, Rpp_nc_ex, Rss_nc_ex = tr_nocav_pump.Tpp, tr_nocav_pump.Tss, tr_nocav_pump.Rpp, tr_nocav_pump.Rss
 
         diff = Tpp_ex .- Tpp_
         diff_nc = Tpp_nc_ex .- Tpp_nc

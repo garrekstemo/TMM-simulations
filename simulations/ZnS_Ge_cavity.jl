@@ -28,7 +28,8 @@ layers = [caf2, repeat(unit, nperiods)..., air, reverse(repeat(unit, nperiods)).
 Tpp = []
 Rpp = []
 for λ in λs
-    Tpp_, Tss_, Rpp_, Rss_ = calculate_tr(λ, layers, 0.0)
+    tr_layers = transfer(λ, layers; θ=0.0)
+    Tpp_, Tss_, Rpp_, Rss_ = tr_layers.Tpp, tr_layers.Tss, tr_layers.Rpp, tr_layers.Rss
     push!(Tpp, Tpp_)
     push!(Rpp, Rpp_)
 end

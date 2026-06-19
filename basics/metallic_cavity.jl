@@ -20,14 +20,15 @@ layers = [air, au, medium, au, air]
 
 Tp = []
 for λ in λs
-    Tp_, Ts_, Rp_, Rs_ = calculate_tr(λ, layers)
+    tr_layers = transfer(λ, layers)
+    Tp_, Ts_, Rp_, Rs_ = tr_layers.Tpp, tr_layers.Tss, tr_layers.Rpp, tr_layers.Rss
     push!(Tp, Tp_)
 end
 
 λ_min = findfirst(λs .> 4.9)
 λ_max = findfirst(λs .> 5.5)
 peak = findmax(Tp[λ_min:λ_max])[2] + λ_min - 1
-field = electric_field(λs[peak], layers)
+field = efield(λs[peak], layers)
 
 ax1 = Axis(fig[1, 1], xlabel = "Frequency (cm⁻¹)", ylabel = "Transmittance")
 lines!(νs, Tp, label = "3 periods")
@@ -44,14 +45,15 @@ medium = Layer(λs, ones(length(λs)), zeros(length(λs)), t_cav)
 layers = [air, au, medium, au, air]
 Tp = []
 for λ in λs
-    Tp_, Ts_, Rp_, Rs_ = calculate_tr(λ, layers)
+    tr_layers = transfer(λ, layers)
+    Tp_, Ts_, Rp_, Rs_ = tr_layers.Tpp, tr_layers.Tss, tr_layers.Rpp, tr_layers.Rss
     push!(Tp, Tp_)
 end
 
 λ_min = findfirst(λs .> 4.9)
 λ_max = findfirst(λs .> 5.5)
 peak = findmax(Tp[λ_min:λ_max])[2] + λ_min - 1
-field = electric_field(λs[peak], layers)
+field = efield(λs[peak], layers)
 
 ax3 = Axis(fig[1, 2], xlabel = "Frequency (cm⁻¹)", ylabel = "Transmittance")
 lines!(νs, Tp, label = "3 periods")
