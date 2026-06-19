@@ -1,10 +1,10 @@
 using TransferMatrix
-using LsqFit
+using CurveFit
 using Peaks
 using GLMakie
 include("../src/functions.jl")
 
-function model(X, p)
+function model(p, X)
     E_0, E_v, n, Ω = p
     lp = polariton_branches(X, E_0, E_v, n, Ω, -1)
     up = polariton_branches(X, E_0, E_v, n, Ω, 1)
@@ -67,8 +67,8 @@ for i in 1:size(res.Tpp, 1)
 end
 
 p0 = [1950, 1990, 1.0, 100.0]
-fit = curve_fit(model, deg2rad.(θ_plot), vcat(LP, UP), p0)
-pars = fit.param
+fit = solve(NonlinearCurveFitProblem(model, p0, deg2rad.(θ_plot), vcat(LP, UP)))
+pars = coef(fit)
 cavity = cavity_mode_energy.(deg2rad.(θs), pars[1], pars[3])
 lp = polariton_branches(deg2rad.(θs), pars..., -1)
 up = polariton_branches(deg2rad.(θs), pars..., 1)

@@ -1,6 +1,6 @@
 using GLMakie
 using Printf
-using LsqFit
+using CurveFit
 using DifferentialEquations
 include("../src/functions.jl")
 include("cavity_transmittance.jl")
@@ -173,7 +173,7 @@ println()
 # GLOBAL FIT: Extract Rate Constants
 # ============================================================================
 
-function global_fit_model(times, p)
+function global_fit_model(p, times)
     k1, k2 = p
 
     _, A1_pop, A2_pop, _ = solve_rate_equations(
@@ -196,11 +196,10 @@ end
 ΔT_data_flat = vec(ΔT_matrix)
 p0 = [1/140.0, 1/50.0]
 
-fit_result = curve_fit(global_fit_model, collect(times), ΔT_data_flat, p0,
-                      lower=[0.0, 0.0],
-                      upper=[Inf, Inf])
+fit_result = solve(NonlinearCurveFitProblem(global_fit_model, p0, collect(times), ΔT_data_flat;
+                                            lb=[0.0, 0.0], ub=[Inf, Inf]))
 
-k1_fit, k2_fit = fit_result.param
+k1_fit, k2_fit = coef(fit_result)
 τ1_fit = 1/k1_fit
 τ2_fit = 1/k2_fit
 
@@ -242,7 +241,7 @@ A1_fit_amp = A_total .* A1_fit
 A2_fit_amp = A_total .* A2_fit
 
 # Reconstruct fitted 2D data for visualization
-ΔT_fitted = reshape(global_fit_model(times, [k1_fit, k2_fit]), length(νs), length(times))
+ΔT_fitted = reshape(global_fit_model([k1_fit, k2_fit], times), length(νs), length(times))
 
 # ============================================================================
 # EXTRACT SPECIES SPECTRA FROM GLOBAL FIT

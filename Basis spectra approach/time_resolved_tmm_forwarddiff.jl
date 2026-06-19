@@ -1,5 +1,5 @@
 using GLMakie
-using LsqFit
+using CurveFit
 using DifferentialEquations
 using ForwardDiff
 using LinearAlgebra
@@ -141,13 +141,13 @@ A₀_true, A₁_true, A₂_true = amplitudes_from_fractions(S₀_true, S₁_true
 T₀ = cavity_transmittance(νs, f_total, 0.0, 0.0)
 ΔT_data = delta_transmittance_matrix(νs, times, A₀_true, A₁_true, A₂_true, T₀)
 
-model = (t, p) -> delta_T_model(t, p, ∂T_∂A₁, ∂T_∂A₂, ∂²T_∂A₁²)
+model = (p, t) -> delta_T_model(t, p, ∂T_∂A₁, ∂T_∂A₂, ∂²T_∂A₁²)
 y_data = vec(ΔT_data)
 p_guess = [1 / 143.0, 1 / 72.0, 1.0]
 
-fit = curve_fit(model, times, y_data, p_guess)
-k₁_fit, k₂_fit, α_fit = fit.param
-k₁_error, k₂_error, α_error = standard_errors(fit)
+fit = solve(NonlinearCurveFitProblem(model, p_guess, times, y_data))
+k₁_fit, k₂_fit, α_fit = coef(fit)
+k₁_error, k₂_error, α_error = stderror(fit)
 
 τ₁_fit = 1 / k₁_fit
 τ₂_fit = 1 / k₂_fit
@@ -156,7 +156,7 @@ k₁_error, k₂_error, α_error = standard_errors(fit)
 
 S₀_fit, S₁_fit, S₂_fit = population_fractions(times; k₁=k₁_fit, k₂=k₂_fit)
 A₀_fit, A₁_fit, A₂_fit = amplitudes_from_fractions(S₀_fit, S₁_fit, S₂_fit)
-ΔT_fit = reshape(model(times, fit.param), length(νs), length(times))
+ΔT_fit = reshape(model(coef(fit), times), length(νs), length(times))
 
 A₁²_fit = 0.5 .* (A₁_fit .^ 2)
 X = hcat(A₁_fit, A₂_fit, A₁²_fit)
@@ -180,8 +180,8 @@ end
 ∂T_∂A₂_fit_norm = normalize(∂T_∂A₂_fit)
 ∂²T_∂A₁²_fit_norm = normalize(∂²T_∂A₁²_fit)
 
-fit.param
-sigma = standard_errors(fit)
+coef(fit)
+sigma = stderror(fit)
 
 println("=" ^ 70)
 println()
