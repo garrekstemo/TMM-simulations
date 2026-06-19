@@ -5,7 +5,10 @@ That script reproduces a reference design (a TE Bloch surface wave, BSW, laid ou
 with a hand-rolled 2×2 Yeh matrix) using the registered 4×4 (Berreman/Passler)
 `TransferMatrix.jl`. This note explains what it computes, what is and isn't
 physically accurate, and the design subtlety that makes the structure hard to get
-right.
+right. The reproduction operates at 633 nm — a reconstructed operating wavelength that
+lands inside the angle-shifted gap, not the 800 nm target. Because the surface-mode
+dispersion map is wavelength-specific (the whole `(a, β)` map slides bodily with λ),
+every operating point below is referenced to a definite wavelength.
 
 ---
 
@@ -23,18 +26,18 @@ is confined by two different mechanisms acting on the two sides:
 
 Because `n_eff > 1`, the mode cannot be excited from air. It is coupled through a
 high-index medium — here the **soda-lime substrate** (`n ≈ 1.52`) in a Kretschmann
-geometry (slide 7). That requires `1 < n_eff < n_substrate`, i.e. a real angle in the
-substrate but evanescent in air.
+(prism/substrate) geometry. That requires `1 < n_eff < n_substrate`, i.e. a real angle
+in the substrate but evanescent in air.
 
 ---
 
 ## 2. What the script computes (3 panels)
 
-| Panel | Quantity | Reference slide |
-|---|---|---|
-| A | TE surface-mode **dispersion condition** vs SiO₂ termination thickness `a` and β | Slide 6 left ("SiO₂ thickness vs β") |
-| B | TE **field profile** \|E_y\|² at the design `a₀ = 159.7 nm` | Slide 6 right / slide 4 |
-| C | TE **reflectance** coupling in from the substrate | Slide 7 geometry |
+| Panel | Quantity |
+|---|---|
+| A | TE surface-mode **dispersion condition** vs SiO₂ termination thickness `a` and β |
+| B | TE **field profile** \|E_y\|² at the design termination thickness `a₀ = 159.7 nm` (the value of the swept `a` read off panel A) |
+| C | TE **reflectance** coupling in from the substrate |
 
 Its purpose is a **layer-design tool**: fix the wavelength, then read off the SiO₂
 spacer thickness `a` that places a surface mode at a chosen point in `(a, β)`.
@@ -43,12 +46,13 @@ spacer thickness `a` that places a surface mode at a chosen point in `(a, β)`.
 
 ## 3. The dispersion condition: 2×2 `|E|=0` ↔ 4×4 `Γ[3,3]=0`
 
-The 2×2 Yeh method (slide 5) finds a guided/surface mode from the total
+The 2×2 Yeh method finds a guided/surface mode from the total
 transfer matrix `(E F; G H)` via **`E = 0`** — the condition for a finite outgoing
 field with no incoming wave (a pole of the scattering coefficient).
 
-The 4×4 method needs the equivalent element. From `TransferMatrix.calculate_tr`,
-for an **isotropic, non-magnetic** stack the system matrix `Γ` block-diagonalises and
+The 4×4 method needs the equivalent element. `TransferMatrix.transfer` derives the s/p
+coefficients from the system matrix `Γ` (its internal `calculate_tr(Γ)` step); for an
+**isotropic, non-magnetic** stack `Γ` block-diagonalises and
 
 ```
 t_ss = Γ[1,1] / (Γ[1,1]·Γ[3,3] − Γ[1,3]·Γ[3,1])  →  1/Γ[3,3]
@@ -57,17 +61,18 @@ t_ss = Γ[1,1] / (Γ[1,1]·Γ[3,3] − Γ[1,3]·Γ[3,1])  →  1/Γ[3,3]
 so the **TE (s-pol) mode condition is `Γ[3,3] = 0`** — a pole of `t_ss`. This is the
 correct 4×4 translation of the 2×2 `E = 0`. (Note the non-obvious index ordering: after
 the `Λ_1324` permutation in `propagate`, s-pol lives in the `[3,3]` block. The script
-gets this right.) **Verdict: the method is sound.**
+gets this right.) **Verdict: the method is sound.** The full 16-element `Γ` decomposition
+and the Yeh-block identification are in [`../REPORT.md`](../REPORT.md) §2.3.
 
 ---
 
-## 4. It really is a gap-confined BSW (verified)
+## 4. It really is a gap-confined BSW
 
-At the operating point the script finds (`n_eff ≈ 1.13`, θ_glass ≈ 48°), a 30-period
-mirror has `Rss ≈ 0.99` across **600–750 nm** — a fully developed Bragg gap — and the
-field peaks at the air surface and decays into the stack. So the mode is a genuine
-Bloch surface wave, not an artifact. (See `../scratch/bsw_gapcheck.jl`,
-`../scratch/bsw_banddiagram.jl`; band diagram in `../figures/bsw_banddiagram.png`.)
+At the BSW operating point (`n_eff ≈ 1.13`, θ_glass ≈ 48°) a 30-period mirror shows
+`Rss ≈ 0.99` across **600–750 nm** — a fully developed Bragg gap — and the modal field
+peaks at the air surface and decays into the stack, confirming a genuine gap-confined
+surface mode rather than a numerical artifact. (Band diagram:
+[`../figures/bsw_banddiagram.png`](../figures/bsw_banddiagram.png).)
 
 ---
 
@@ -76,9 +81,10 @@ Bloch surface wave, not an artifact. (See `../scratch/bsw_gapcheck.jl`,
 This is the crux of why the structure is hard to design, and the most important point
 in this note.
 
-The DBR is quarter-wave for a **normal-incidence** gap centered at **800 nm**
-(slide 2; measured stopband ~800–900 nm, slide 8). But a BSW lives at **oblique**
-incidence, where the TE gap **blue-shifts**. For this stack:
+The DBR is quarter-wave for a **normal-incidence** gap centered at the target **800 nm**;
+its measured normal-incidence stopband spans ~800–900 nm. These normal-incidence values
+are the reference against which the oblique blue-shift is measured. But a BSW lives at
+**oblique** incidence, where the TE gap **blue-shifts**. For this stack:
 
 | at n_eff | TE gap sits at |
 |---|---|
@@ -99,81 +105,43 @@ is an **angle-matched quarter-wave**: choose a target `n_eff`, then set
 n_i · cosθ_i · t_i = λ/4,   cosθ_i = √(1 − (n_eff/n_i)²)
 ```
 
-so the gap center is at λ for that angle. See §7 for the resulting design.
+so the gap center sits at λ for that angle. The final 800 nm design, and all verified
+numbers, are in [`../REPORT.md`](../REPORT.md) (the adopted cappaper winner).
 
 ---
 
-## 6. Caveats of the reproduction (read before trusting numbers)
+## 6. Physical caveats
 
-1. **The wavelength λ = 633 nm was guessed.** The script back-solved it from the
-   β-axis range, not from the original design. It happens to land in the
-   angle-shifted gap (so it's physically valid), but it is **not the intended 800 nm**.
-   The whole map moves with λ.
+Two limitations are inherent to this kind of calculation and matter when reading any of
+the numbers above.
 
-2. **Panel A plots `Re(E) = 0`, not `|E| = 0`.** It contours
-   `Re(Γ[3,3])/|Γ[3,3]| = 0`. For a leaky mode `Γ[3,3]` is complex and never exactly
-   zero, so this proxy draws a contour at **every Fabry–Pérot phase crossing** — hence
-   the many cyan lines, not one clean dispersion curve. The actual BSW must be picked
-   out by the reflectance feature (panel C). The real-arithmetic 2×2 `E = 0` for a
-   bound mode is cleaner — a likely source of map-to-map discrepancies.
+1. **`Re(E) = 0` is only a proxy for the true mode condition `|E| = 0`.** Contouring
+   `Re(Γ[3,3]) = 0` (equivalently `Re(E) = 0`) is not the same as the mode condition
+   `|Γ[3,3]| = 0` (`|E| = 0`). For a leaky mode the denominator is complex and never
+   exactly zero, so the real-part-zero proxy fires at **every Fabry–Pérot phase
+   crossing** and draws many spurious branches rather than one clean dispersion curve;
+   the genuine surface mode must then be identified by its reflectance signature, not by
+   the proxy contour alone. A real-arithmetic 2×2 `E = 0` test for a bound mode is
+   cleaner.
 
-3. **Lossless reflectance "dips" are not physically meaningful in depth.** The
-   RefractiveIndex models are lossless at these wavelengths (`imag(n) = 0`). For an
-   `n_eff > 1` mode (evanescent in air) the substrate is the *only* open port, so a
-   lossless structure **must reflect all the power** (`|R| = 1`); the apparent dip is a
-   numerical artifact at the sharp pole (energy check: `Rss + Tss ≈ 0.002 ≠ 1`, see
-   `../scratch/bsw_energycheck.jl`). A **real** BSW reflectance dip requires absorption or
-   scattering: adding `k ≈ 1e-4` to Ta₂O₅ turns the artifact into a genuine power dip
-   (`Rss: 0.99 → 0.73 → 0.99`), whose depth is then set by **critical coupling**
-   (matching the substrate-leakage rate, tuned by the number of periods and spacer, to
-   the loss rate). Only the dip *position* (mode location) is meaningful in the
-   lossless calculation — not its depth.
-
-4. **Minor:** the periodic SiO₂ is derived as the quarter-wave partner
-   `t_L = t_H·nH/nL` (≈142.7 nm at 633 nm), not the original 136.9 nm.
-
-**Bottom line.** The method (Γ[3,3]=0), the geometry (substrate-side Kretschmann
-coupling), and the field physics are all correct, and the code does generate a real
-BSW. The two things that keep it from faithfully reproducing the *intended* result are
-inputs, not bugs: the **wavelength is a guess**, and the **dispersion map and the
-reflectance-dip depth need the `|E|=0` and loss corrections** above.
+2. **A lossless reflectance "dip" is not physically meaningful in depth.** For an
+   `n_eff > 1` surface mode (evanescent in air) the substrate is the *only* open port,
+   so a lossless structure **must reflect all incident power** (`|R| = 1`); any apparent
+   dip in a lossless calculation is a numerical artifact at the sharp pole. A **real**
+   dip requires absorption (realistic Ta₂O₅ loss) or scattering, and its depth is then
+   set by **critical coupling** — matching the substrate-leakage rate (tuned by the
+   number of periods and the spacer) to the loss rate. Only the dip *position* (the mode
+   location) is meaningful in a lossless calculation, never its depth. The
+   critical-coupling tuning is derived in
+   [`bsw_coupling_pedagogy.md`](bsw_coupling_pedagogy.md).
 
 ---
 
-## 7. A BSW designed for 800 nm
+## 7. Placing a BSW at 800 nm
 
-Script: [`bsw_design_800nm.jl`](bsw_design_800nm.jl) → `../figures/bsw_design_800nm.png`.
-
-The original structure already hosts a *surface-confined* BSW (just at the wrong
-wavelength), so the cleanest fix is **uniform scaling**: multiply every layer
-thickness by `s` to slide the same mode to 800 nm. A scan over `s`
-(`../scratch/bsw_uniformscale.jl`) shows surface-confined modes (field peak within
-~20 nm of the air surface, 60–74 % of the energy in the outer layers) appear for
-`s ≈ 1.1–1.36`. Picking **`s = 1.25`** gives a well-balanced design:
-
-| Layer (substrate → air) | thickness |
-|---|---|
-| soda-lime substrate | semi-∞ |
-| SiO₂ spacer `a` (swept) | **199.6 nm** |
-| [ Ta₂O₅ **123.1** / SiO₂ **176.6** ] × 5 | quarter-wave period |
-| SiO₂ cap | **27.9 nm** |
-| Ta₂O₅ cap | **21.4 nm** |
-| air | semi-∞ |
-
-Verified at 800 nm: **n_eff = 1.115** (θ_glass = 47.3°), field **peaks 19 nm from the
-air surface with 74 % of the energy confined there**, the mode sits in a clean Bragg
-gap (30-period mirror Rss = 0.995 at that angle), and the substrate-side reflectance
-shows a genuine BSW dip (depth 0.14 with k_Ta₂O₅ = 2e-4).
-
-**Tuning knobs (design family):**
-- **`s` (overall scale)** sets the operating point: larger `s` → higher n_eff (tighter
-  air-side confinement) but weaker coupling. `s = 1.25` → n_eff ≈ 1.11; `s = 1.30` →
-  n_eff ≈ 1.14.
-- **Spacer `a` and number of periods** set the *coupling depth* (substrate-leakage rate
-  vs loss). Tune these — together with the real material loss — for critical coupling
-  (a deep dip), as in §6 caveat 3.
-- **Note:** the periodic SiO₂ here is the equal-optical-thickness quarter-wave partner
-  (`n_H t_H = n_L t_L`), matching the original design style. An *angle-matched*
-  quarter-wave (§5) for a target n_eff is an alternative that pins the gap center more
-  precisely (e.g. n_eff = 1.20 → Ta₂O₅ 116 / SiO₂ 240 nm), at the cost of a much
-  thicker SiO₂ layer.
+Placing a BSW at 800 nm requires scaling the period up so the **oblique** gap — not the
+normal-incidence one — lands at the target wavelength (the angle-matched quarter-wave
+reasoning of §5). A uniform-scaling demonstration is in
+[`bsw_design_800nm.jl`](bsw_design_800nm.jl). The selected 800 nm design and all verified
+numbers are in [`../REPORT.md`](../REPORT.md) (the adopted cappaper winner); no design
+geometry is reproduced here, so the report remains the single source of truth.

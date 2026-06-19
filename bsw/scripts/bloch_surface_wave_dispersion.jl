@@ -16,7 +16,8 @@
 #   air (semi-∞)
 #
 # Dispersion condition.  For an isotropic, non-magnetic stack the 4x4 system
-# matrix Γ block-diagonalises into s and p. From TransferMatrix's calculate_tr,
+# matrix Γ block-diagonalises into s and p. From the Γ decomposition inside
+# TransferMatrix.transfer (its internal calculate_tr(Γ) step),
 # t_ss = 1/Γ[3,3], so a TE bound/surface mode is a pole of t_ss, i.e.
 #
 #         E(a, β) ≡ Γ[3,3](a, β) = 0       (TE / s-pol dispersion condition)

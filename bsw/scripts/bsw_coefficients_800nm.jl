@@ -3,7 +3,8 @@
 #
 # For an isotropic, non-magnetic stack Gamma block-diagonalises into a p-pol
 # 2x2 (indices 1,2) and an s-pol 2x2 (indices 3,4); the 8 cross elements carry
-# s<->p mixing and vanish. From TransferMatrix.calculate_tr:
+# s<->p mixing and vanish. From the Γ decomposition inside TransferMatrix.transfer
+# (its internal calculate_tr(Γ) step):
 #     d   = Γ[1,1]Γ[3,3] - Γ[1,3]Γ[3,1]
 #     tss = Γ[1,1]/d  -> 1/Γ[3,3]      rss = (Γ[1,1]Γ[4,3]-Γ[4,1]Γ[1,3])/d -> Γ[4,3]/Γ[3,3]
 #     tpp = Γ[3,3]/d  -> 1/Γ[1,1]      rpp = (Γ[2,1]Γ[3,3]-Γ[2,3]Γ[3,1])/d -> Γ[2,1]/Γ[1,1]

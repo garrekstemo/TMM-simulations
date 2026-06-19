@@ -106,9 +106,10 @@ The 2×2 Yeh method finds a surface/guided mode from the total transfer matrix
 $\left(\begin{smallmatrix}E&F\\G&H\end{smallmatrix}\right)$ via the condition **E = 0** — a finite
 outgoing field with no incoming wave, i.e. a pole of the scattering coefficient.
 
-The 4×4 method needs the equivalent element. From `TransferMatrix.calculate_tr`, for an
-**isotropic, non-magnetic** stack the system matrix Γ block-diagonalises and the s-pol
-transmission coefficient reduces to
+The 4×4 method needs the equivalent element. `TransferMatrix.transfer` derives the s/p
+coefficients from the system matrix Γ (its internal `calculate_tr(Γ)` step). For an
+**isotropic, non-magnetic** stack Γ block-diagonalises and the s-pol transmission
+coefficient reduces to
 
 $$t_{ss} = \frac{\Gamma_{11}}{\Gamma_{11}\Gamma_{33}-\Gamma_{13}\Gamma_{31}} \;\longrightarrow\; \frac{1}{\Gamma_{33}},$$
 
@@ -156,8 +157,8 @@ $$\begin{pmatrix} \Gamma_{33} & \Gamma_{34} \\ \Gamma_{43} & \Gamma_{44}\end{pma
 \begin{pmatrix} \Gamma_{11} & \Gamma_{12} \\ \Gamma_{21} & \Gamma_{22}\end{pmatrix}
 =\begin{pmatrix} E_p & F_p \\ G_p & H_p\end{pmatrix}.$$
 
-From `TransferMatrix.calculate_tr`, with the cross terms zero the transmission/reflection
-coefficients reduce to exactly the 2×2 forms:
+From that same Γ decomposition (`calculate_tr(Γ)`, called inside `transfer`), with the
+cross terms zero the transmission/reflection coefficients reduce to exactly the 2×2 forms:
 
 $$t_{ss}=\frac{1}{\Gamma_{33}},\quad r_{ss}=\frac{\Gamma_{43}}{\Gamma_{33}}=\frac{G_s}{E_s};
 \qquad
@@ -170,7 +171,7 @@ $$\boxed{\,E_s \equiv \Gamma_{33} = 0\,}\qquad(\text{the BSW; } \Gamma_{11}=0 \t
 
 | element(s) | role | at the BSW (n_eff = 1.20) |
 |---|---|---|
-| `Γ[3,3]` = E_s | **TE transmission denominator; `=0` ⟺ BSW** | **0.062** (near zero — the mode) |
+| `Γ[3,3]` = E_s | **TE transmission denominator; `=0` ⟺ BSW** | **0.062** (near zero — the grid samples just off the exact pole; it dives through zero at the mode, panel C) |
 | `Γ[4,3]` = G_s | TE reflection numerator (`r_ss = Γ[4,3]/Γ[3,3]`) | 0.008 (small → deep dip) |
 | `Γ[3,4]`, `Γ[4,4]` = F_s, H_s | rest of the TE 2×2 block | 12.8, 12.8 |
 | `Γ[1,1]` = E_p | TM transmission denominator (`=0` ⟺ TM mode) | 0.45 (no TM mode here) |
@@ -179,9 +180,9 @@ $$\boxed{\,E_s \equiv \Gamma_{33} = 0\,}\qquad(\text{the BSW; } \Gamma_{11}=0 \t
 
 The reflectance dip the experiment measures is built from just two of these:
 $R_{ss}=|\Gamma_{43}/\Gamma_{33}|^2$. The BSW pole drives $\Gamma_{33}\!\to\!0$ (denominator),
-while *critical coupling* is the separate condition that the **numerator** $\Gamma_{43}$ also
-collapses, so the ratio — and hence $R_{ss}$ — approaches zero (here $R_{ss}\approx0.017$ on
-this grid; see §8 for the depth-vs-N story).
+so the ratio — and hence $R_{ss}$ — approaches zero. A separate condition, treated in §8,
+controls how completely the **numerator** $\Gamma_{43}$ collapses and hence how deep the dip
+becomes; the verified winner reads $R_{ss}\approx0.008$ (see §6 and §10).
 
 ![The 16 elements of Γ and the TE mode element Γ₃₃](figures/bsw_coefficients_800nm.png)
 
@@ -195,7 +196,9 @@ transmission pole `|t_ss| = 1/|Γ₃₃|` and the reflectance dip `R_ss`.*
 ## 3. The central design subtlety: the oblique gap blue-shift
 
 This is the crux of why the structure is hard to design, and the single most important
-physical point in the whole project.
+physical point in the whole project. The quantitative oblique-gap derivation lives in
+[`scripts/bloch_surface_wave_dispersion_analysis.md`](scripts/bloch_surface_wave_dispersion_analysis.md);
+this section summarizes the design consequence.
 
 The DBR is quarter-wave for a **normal-incidence** gap. But a BSW lives at **oblique**
 incidence, where the TE gap **blue-shifts** (the optical path per layer shortens as the
@@ -252,6 +255,11 @@ A design must pass **all four gates**:
 | `excitable` | `1.03 ≤ n_eff ≤ 1.48` |
 | `has_dip` | `dip_Rss < 0.85` (only meaningful with loss, see §10) |
 
+The `excitable` bounds bracket the physical window `1 < n_eff < n_sub ≈ 1.517` (§1): the
+lower 1.03 keeps a usable evanescent decay in air above the air light line, and the upper
+1.48 stays just below the substrate light line to avoid the §3 near-grazing trap
+(`n_eff ≈ 1.46`).
+
 After the gates, the objective is, in priority order: **deeper dip → higher confinement →
 lower fringe_std → fewer/thinner layers.**
 
@@ -301,9 +309,12 @@ self-reports), at the harness-standard 0.5 µm semi-infinite-layer convention.
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | **1** | **cappaper** | ✓ | 5 | **1.201 (52.3°)** | 0.996 | **0.78** | **27** | **0.008** | 0.023 | ✅ | **90** |
 | 2 | uscale | ✓ | 5 | 1.074 (45.1°) | 0.992 | 0.67 | 38 | 0.049 | **0.011** | ✅ | 80 |
-| 3 | capoptim | ✓ | 4 | 1.339 (62.0°) | 0.996 | **0.78** | 40 | 0.165 | 0.013 | ✅ | 78 |
+| 3 | capoptim | ✓ | 4 | 1.339 (62.0°) | 0.996 | **0.78** | 40 | 0.165† | 0.013 | ✅ | 78 |
 | 4 | amqwmin | ✗ | 4 | *1.17 claimed* | 0.994 | **0.011** ✗ | **1582** ✗ | 0.084 | 0.007 | ❌ | 38 |
 | 5 | defect | ✗ | 4 | *1.225 claimed* | 0.993 | **0.0009** ✗ | **2040** ✗ | 0.024 | 0.013 | ❌ | 30 |
+
+> † capoptim's dip is grid-sensitive — 0.165 on the verifier's coarse grid, ≈ 0.07 on a
+> fine local re-scan (see the capoptim note below); it is far from critical on any reading.
 
 > *Reading the two non-genuine rows:* `conf_frac` and `peak z` are evaluated at the
 > **claimed** n_eff (where the field is buried), but `dip Rss` is the **global-minimum**
@@ -345,8 +356,8 @@ deeper than the workflow verifier's coarse-grid 0.165 — see §10 on grid sensi
   caps thinned (SiO₂ 17.9 / Ta₂O₅ 4.9 nm). Genuine BSW with the **cleanest spectrum**
   (fringe 0.011) and a deep dip (0.049), but the **lowest confinement** (0.67) and it sits
   right at the air light line (n_eff = 1.07, 45°), where air-side confinement is weakest —
-  the least robust coupling angle. A
-  separate uniform-scale design at s = 1.25 (n_eff 1.115) is documented in
+  the least robust coupling angle. An earlier uniform-scale alternative (s = 1.25,
+  n_eff 1.115), superseded by the cappaper winner, is documented in
   [`scripts/bsw_design_800nm.jl`](scripts/bsw_design_800nm.jl) /
   [`figures/bsw_design_800nm.png`](figures/bsw_design_800nm.png).
 
@@ -415,7 +426,10 @@ effectively necessary for *placement*:**
 ## 8. Critical coupling: deep-&-narrow vs forgiving
 
 With the geometry fixed, the **depth and width of the reflectance dip** are a coupled-mode
-problem. The BSW is a leaky resonator with exactly **two** loss channels (it is below the
+problem. (Throughout, the substrate-side SiO₂ spacer is a fine phase trim that varies
+between operating points — 70 nm for the deep-&-narrow point, 100 nm for the forgiving and
+published designs — so the single thickness in the block diagrams is only illustrative.)
+The BSW is a leaky resonator with exactly **two** loss channels (it is below the
 air light line, so it cannot radiate to air):
 
 - **radiative leakage back to the substrate**, rate γₑ — it tunnels out through the N-period
@@ -448,7 +462,9 @@ in the gap with a Bloch decay constant κ_B per period, so the power leak rate i
 
 $$\gamma_e(N) \propto e^{-2\kappa_B N}.$$
 
-Each added period multiplies γₑ by the same factor while γᵢ barely changes — so sweeping N
+Here κ_B is the per-period evanescent decay rate (the imaginary Bloch wavevector) inside
+the gap; deeper inside the gap means larger κ_B and faster suppression of the substrate
+leakage. Each added period multiplies γₑ by the same factor while γᵢ barely changes — so sweeping N
 slides γₑ down through γᵢ and moves the design across the table. The substrate-side SiO₂ spacer is a
 fine phase trim on top. Sweeping N on the cappaper family makes this concrete:
 
@@ -579,8 +595,8 @@ bsw/
 ├── REPORT.md                                   ← this document
 ├── scripts/
 │   ├── bloch_surface_wave_dispersion.jl        633 nm reproduction of the original 2×2 tool (reference)
-│   ├── bloch_surface_wave_dispersion_analysis.md   method + oblique-gap writeup (7 sections)
-│   ├── bsw_design_800nm.jl                      uniform-scale (s=1.25) 800 nm redesign
+│   ├── bloch_surface_wave_dispersion_analysis.md   method + oblique-gap writeup
+│   ├── bsw_design_800nm.jl                      uniform-scale (s=1.25) 800 nm redesign (superseded by cappaper)
 │   ├── bsw_winner_800nm.jl                      independent verification of the workflow winner
 │   ├── bsw_two_regimes_800nm.jl                 critical-coupling sweep → deep-&-narrow + forgiving
 │   ├── bsw_coupling_pedagogy.md                 coupled-mode-theory explainer (equations)

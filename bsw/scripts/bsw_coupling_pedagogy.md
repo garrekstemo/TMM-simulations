@@ -1,27 +1,29 @@
 # Coupling a Bloch surface wave: deep-&-narrow vs forgiving
 
-A companion note to [`bsw_two_regimes_800nm.jl`](bsw_two_regimes_800nm.jl). It explains
-*why* the same 800 nm BSW can be made into a razor-sharp, high-sensitivity resonance
-or a broad, alignment-tolerant one — and that the only knob that changes between them
-is **how strongly the mode leaks to the substrate**, set by the number of mirror
-periods $N$.
+This note explains *why* the same 800 nm BSW can be tuned into either a razor-sharp,
+high-sensitivity resonance or a broad, alignment-tolerant one — and that the single knob
+that distinguishes them is **how strongly the mode leaks to the substrate**, set by the
+number of mirror periods $N$. Companion script:
+[`bsw_two_regimes_800nm.jl`](bsw_two_regimes_800nm.jl).
 
-Figures: [`bsw_two_regimes_800nm.png`](../figures/bsw_two_regimes_800nm.png) (side-by-side)
-and [`bsw_deepnarrow_800nm.png`](../figures/bsw_deepnarrow_800nm.png) (the critically
-coupled winner).
+Figures (in the repo): [`bsw_two_regimes_800nm.png`](../figures/bsw_two_regimes_800nm.png),
+[`bsw_deepnarrow_800nm.png`](../figures/bsw_deepnarrow_800nm.png).
 
 ---
 
 ## 1. The BSW is a leaky resonator with two loss channels
 
 The structure is `substrate | SiO₂ spacer | [Ta₂O₅/SiO₂]×N | cap bilayer | air`. The
-surface wave lives at the air interface (its field peaks there, ~78 % of the energy in
-the outer layers). It is excited from the substrate through the Bragg mirror. Once
+surface wave lives at the air interface (its field peaks there, ~78 % of the modal
+energy in the outer layers — the cap bilayer plus the outermost period, the metric for
+how surface-localized the mode is). It is excited from the substrate through the Bragg
+mirror. Once
 excited, the stored energy leaves by exactly two routes:
 
 - **radiative leakage back to the substrate**, at rate $\gamma_e$ — it tunnels back
   out through the $N$-period mirror;
-- **absorption** in the (slightly lossy) Ta₂O₅, at rate $\gamma_i$ — here from
+- **absorption** in the slightly lossy Ta₂O₅, at rate $\gamma_i$ — here from the
+  extinction coefficient (imaginary part of the refractive index)
   $k_{\mathrm{Ta_2O_5}}=2\times10^{-4}$.
 
 There is **no** third channel: the mode is below the air light line, so it cannot
@@ -61,7 +63,8 @@ their *sum*:
 | over-coupled | $\gamma_e>\gamma_i$ | shallow ($R_{\min}>0$) | broad |
 
 (The coupling **angle** is scanned at fixed wavelength, so the resonance is really in the
-in-plane wavevector $\beta=n_\text{eff}k_0$; replace $\omega-\omega_0$ by
+in-plane wavevector $\beta=n_\text{eff}k_0$, with $n_\text{eff}=\beta/k_0=n_\text{glass}\sin\theta_\text{glass}$
+the in-plane effective index; replace $\omega-\omega_0$ by
 $v_g(\beta-\beta_0)$ and the algebra is identical. That is why the width is quoted as an
 **angular** FWHM $\Delta\theta$ and a momentum quality factor
 $Q=n_\text{eff}/\Delta n_\text{eff}$.)
@@ -83,8 +86,8 @@ through $\gamma_i$ and moves the design across the table above. The substrate-si
 is a **fine phase trim** on top — it nudges the field overlap with the leaky channel
 without changing the period count.
 
-$\gamma_i$ itself is set by the material loss weighted by how much of the mode sits in
-the lossy layers,
+$\gamma_i$ itself is the standard perturbative loss rate — the material absorption
+weighted by how much of the mode sits in each lossy layer,
 
 $$\gamma_i \;\approx\; \omega\,\sum_j \frac{n_j k_j}{n_g}\,f_j ,$$
 
@@ -105,7 +108,7 @@ BSW *sensor* transduces.
 ## 4. The two designs (computed, same period + cap bilayer)
 
 Both share `[Ta₂O₅ 118.2 / SiO₂ 169.57]` periods and the `SiO₂ 12 / Ta₂O₅ 48 nm` cap
-bilayer; only $N$ and the spacer differ. From the sweep:
+bilayer; only $N$ and the spacer differ. A representative computed example gives:
 
 | | **Deep & narrow** | **Forgiving** |
 |---|---|---|
@@ -122,8 +125,9 @@ Read across and the physics of §2–3 is right there: dropping from $N=5$ to $N
 multiplies $\gamma_e$ up, which **over-couples** the resonance — the dip goes from
 near-perfect (0.005) to shallow (0.58) and **4.6× broader** (0.15° → 0.69°), while the
 mode shape and confinement are unchanged. As a bonus, fewer layers means a **cleaner
-spectrum** (3× less fringe ripple), because the normal-incidence Fabry–Pérot fringes
-grow with the number of interfaces.
+spectrum** — the fringe ripple (the standard deviation of the off-resonance reflectance
+baseline, a measure of normal-incidence Fabry–Pérot interference) drops 3×, because
+those fringes grow with the number of interfaces.
 
 ---
 
@@ -133,10 +137,11 @@ There is no universally "better" design — it is a three-way trade between **re
 **robustness**, and **spectral cleanliness**:
 
 - **Deep & narrow (critical, $N=5$).** Highest contrast and highest $Q$, so the smallest
-  resonance shift is detectable — best **sensing resolution**. The detection limit scales
-  roughly as $\text{FWHM}/(\text{depth}\times S)$ for a given surface-index sensitivity
-  $S$, and this design minimizes it. Cost: alignment tolerance is only ~0.15°, and it
-  carries the most fringes.
+  resonance shift is detectable — best **sensing resolution**. With $S$ the resonance
+  shift per unit surface-index change (e.g. $\partial\theta/\partial n$), the smallest
+  detectable shift scales roughly as $\text{FWHM}/(\text{depth}\times S)$, which this
+  design minimizes. Cost: alignment tolerance is only ~0.15°, and it carries the most
+  fringes.
 - **Forgiving (over-coupled, $N=3$).** ~5× the angular acceptance, so it is far easier to
   find and track in the lab and tolerates large index swings (wider dynamic range), and
   its spectrum is the cleanest. Cost: a shallow, broad dip → coarser resolution.
@@ -148,14 +153,19 @@ A practical pattern: prototype and align on the **forgiving** design, then switc
 
 ## 6. Recipe to lock critical coupling
 
-1. Fix the period and cap bilayer (they set the gap and the surface state at
-   $n_\text{eff}\approx1.20$ — see [`bloch_surface_wave_dispersion_analysis.md`](bloch_surface_wave_dispersion_analysis.md) §5–7).
+1. Fix the mirror period and the cap bilayer; together they open the photonic gap and
+   pin the surface-state effective index at $n_\text{eff}\approx1.20$ — the prerequisite
+   the coupling tuning holds fixed. (Gap placement and the oblique blue-shift are covered
+   in [`bloch_surface_wave_dispersion_analysis.md`](bloch_surface_wave_dispersion_analysis.md);
+   the adopted period and cap bilayer are in [`../REPORT.md`](../REPORT.md).)
 2. Sweep $N$ on the **lossy** stack and watch $R_{\min}$: it deepens toward 0 as
    $\gamma_e\!\downarrow\!\gamma_i$, hits the floor at critical, then rises again as the stack
    under-couples. Here that floor is $N=5$.
 3. At that $N$, sweep the substrate spacer (~60–160 nm) and keep the point with the
    deepest dip whose field still peaks within ~60 nm of the air surface.
-4. Re-verify independently (gap $R\!\ge\!0.98$, surface confinement, $R_{\min}$) — the
-   optimum can sit on a numerical or boundary artifact.
+4. Sanity-check the chosen $N$ against independent criteria — mirror-gap reflectance
+   $R\!\ge\!0.98$, surface confinement of the field, and $R_{\min}$ — because a
+   numerically deepest dip can land on a pole or boundary artifact rather than a true
+   critical-coupling point.
 
 For a *forgiving* line, just drop $N$ by one or two and accept the shallower, broader dip.
