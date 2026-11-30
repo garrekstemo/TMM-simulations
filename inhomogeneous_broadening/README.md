@@ -9,9 +9,11 @@ resonance, and the detector adds the transmitted intensities.
 
 This folder contains two parts:
 
-- `wedge_demo.jl` shows the mechanism on a model cavity. A mirror tilt of 88 nm
-  per beam radius broadens the mode from 3.2 to 27.5 cm⁻¹ under a Gaussian beam,
-  and the mode takes the shape of the beam profile (section 4).
+- `wedge_demo.jl` shows the mechanism on a cavity with ideal mirrors. A mirror
+  tilt of 5 mdeg (87 nm per beam radius) broadens the mode from 4.3 to 28.0 cm⁻¹
+  under a Gaussian beam, and the mode takes the shape of the beam profile
+  (section 4). `wedge_dispersive_mirrors.jl` repeats the Gaussian case with gold
+  mirrors.
 - `cavity_broadening.jl` applies the same intensity averaging to the measured
   spectra. A Gaussian gap distribution with a FWHM of 1.4 % of the gap
   reproduces the measured width, the Gaussian line shape and the apparent
@@ -19,7 +21,8 @@ This folder contains two parts:
 
 ```
 cd inhomogeneous_broadening
-julia --project=.. wedge_demo.jl          # mechanism: figures/2_wedge_mechanism.png
+julia --project=.. wedge_demo.jl                # mechanism: figures/2_wedge_mechanism.png
+julia --project=.. wedge_dispersive_mirrors.jl  # gold mirrors: figures/2b_dispersive_mirrors.png
 julia --project=.. cavity_broadening.jl   # data and model: figures 1, 3, 4, 5
 ```
 
@@ -72,19 +75,21 @@ the spectrometer does not explain the width either.
 
 *Figure 2. Output of `wedge_demo.jl`. (a) Beam intensity I(x) above a to-scale
 cross-section of the cavity. The upper mirror is tilted, so the gap increases
-from 8.72 µm at x = −2 mm to 9.08 µm at x = +2 mm. (b) The same I(x), plotted at
+from 8.73 µm at x = −2 mm to 9.07 µm at x = +2 mm. (b) The same I(x), plotted at
 the local mode wavenumber of each position. (c) Transmission near mode m = 4,
-averaged over the beam. The FWHM is 3.2 cm⁻¹ for parallel mirrors, 27.5 cm⁻¹ for
-the Gaussian beam and 44.0 cm⁻¹ for the flat beam.*
+averaged over the beam. The FWHM is 4.3 cm⁻¹ for parallel mirrors, 28.0 cm⁻¹ for
+the Gaussian beam and 43.9 cm⁻¹ for the flat beam. (d) Each line minus its
+mirror image about ν0. The Gaussian line is symmetric to within 1 % of its peak.*
 
 `wedge_demo.jl` computes how a mirror tilt broadens one mode. The cavity is
-CaF₂ | Au 19 nm | air gap | Au 19 nm | CaF₂, with gold described by a Drude model
-(Ordal parameters). These parameters are illustrative and do not describe the
-cavities in section 1.
+CaF₂ | mirror | air gap | mirror | CaF₂. Each mirror is an ideal one: a lossless
+19 nm sheet with ε = 1 − Cλ (C = 120 µm⁻¹), so its reflectance and reflection
+phase do not depend on wavenumber. The parameters are illustrative and do not
+describe the cavities in section 1.
 
 **Geometry.** One mirror is tilted by a small angle α, so the gap along the tilt
 direction is L(x) = L0 + αx, where L0 = 8.9 µm is the gap at the beam centre. In
-the demo, α = 88 nm/mm, so the gap changes by 88 nm over one beam radius
+the demo, α = 5 mdeg (87 nm/mm), so the gap changes by 87 nm over one beam radius
 (w = 1 mm, the radius at which the intensity falls to 1/e²). Each position has
 its own mode wavenumber, ν_m(x) = m/(2L(x)) ≈ ν0·(1 − αx/L0), where ν0 is the
 mode at x = 0.
@@ -105,11 +110,11 @@ interference terms between positions.
 
 1. *Each position acts as a parallel cavity with gap L(x).* This holds if the
    light stays close to x while it bounces between the mirrors. With these
-   mirrors, the finesse is about 175 (FSR 558 cm⁻¹, FWHM 3.2 cm⁻¹), so the light
-   makes about 55 round trips. The tilt deflects the beam by 2α on each round
-   trip, which moves it about 5 µm sideways in total. Over 5 µm the gap changes
-   by 0.4 nm. Shifting the mode by its own width would require a 13 nm change
-   (8.9 µm × 3.2/2232). These are estimates, not a separate calculation.
+   mirrors, the finesse is about 130 (FSR 555 cm⁻¹, FWHM 4.3 cm⁻¹), so the light
+   makes about 40 round trips. The tilt deflects the beam by 2α on each round
+   trip, which moves it about 3 µm sideways in total. Over 3 µm the gap changes
+   by 0.2 nm. Shifting the mode by its own width would require a 17 nm change
+   (8.9 µm × 4.3/2219). These are estimates, not a separate calculation.
 2. *Normal incidence.* Each position is lit by a plane wave at θ = 0. The range
    of angles in a focused beam is left out (see section 7).
 3. *The gap varies only along x.* If the beam also extends along y, only the
@@ -122,11 +127,11 @@ wavenumbers has the same shape as the beam profile (Figure 2b).
 
 | beam | expected width of the distribution | simulated FWHM |
 |------|-------------------------------------|---------------:|
-| Gaussian, I ∝ exp(−2x²/w²) | Gaussian, FWHM = 2.355·ν0·αw/(2L0) = 26.0 cm⁻¹ | 27.5 cm⁻¹ |
-| flat, I constant for \|x\| ≤ w | box, width = 2·ν0·αw/L0 = 44.1 cm⁻¹ | 44.0 cm⁻¹ |
+| Gaussian, I ∝ exp(−2x²/w²) | Gaussian, FWHM = 2.355·ν0·αw/(2L0) = 25.6 cm⁻¹ | 28.0 cm⁻¹ |
+| flat, I constant for \|x\| ≤ w | box, width = 2·ν0·αw/L0 = 43.5 cm⁻¹ | 43.9 cm⁻¹ |
 
-The simulated Gaussian is 1.5 cm⁻¹ wider than the expected width, because the
-3.2 cm⁻¹ Lorentzian of each position is added to the distribution.
+The simulated Gaussian is 2.4 cm⁻¹ wider than the expected width, because the
+4.3 cm⁻¹ Lorentzian of each position is added to the distribution.
 
 **The beam profile is an input to the calculation.** Each I(x) gives exactly one
 spectrum, and nothing in the calculation forces a Gaussian result. Figure 2
@@ -138,10 +143,27 @@ at the sample position.
 result, so each position has its mode at m/(2L(x)). The linear form
 ν0·(1 − αx/L0) is used only in Figure 2b and in the expected widths. Across one
 beam radius the gap changes by ±1 %, so the curvature of 1/L has small effects.
-It shifts the Gaussian line by about 0.2 cm⁻¹. For the flat beam, a uniform
-spread of L gives a mode density proportional to 1/ν², so the flat top is about
-4 % higher on the low-wavenumber side. A visible tail from 1/L would require a
-gap spread of tens of percent.
+The second-order term of ν0/(1 + αx/L0) stretches the high-wavenumber side, but
+the mode density per unit wavenumber also changes, as (1 + αx/L0)², and the two
+nearly cancel. Measured from ν0, the ratio of the high- to the low-wavenumber
+half-width of the Gaussian line is 1.002, and the peak moves about 0.1 cm⁻¹ to
+lower wavenumber. For the flat beam, the changing mode density makes the flat
+top about 4 % higher on the low-wavenumber side, and the half-width ratio is
+1.017. A visible tail from 1/L would require a gap spread of tens of percent.
+
+**Gold mirrors.** With Drude gold mirrors (19 nm, Ordal parameters) in place of
+the ideal ones, the Gaussian line becomes slightly asymmetric (Figure 2b). The
+reflectance of gold depends on wavenumber, so the local peak transmission falls
+from 0.086 at x = −w, where the gap is thinnest, to 0.081 at x = +w. The
+thin-gap side, which transmits at higher wavenumber, therefore contributes more,
+and the half-width ratio about ν0 is 1.034, compared with 1.002 for ideal mirrors.
+
+![Gold and ideal mirrors under the same Gaussian beam](figures/2b_dispersive_mirrors.png)
+
+*Figure 2b. Output of `wedge_dispersive_mirrors.jl`. (a) Peak transmission of the
+local cavity as a function of position, relative to x = 0. (b) Beam-averaged
+lines for gold and ideal mirrors. (c) Each line minus its mirror image about ν0.
+The residual is about ±0.023 for gold and ±0.006 for ideal mirrors.*
 
 **Connection to the measured cavities.** A Gaussian beam on a tilted mirror
 produces a Gaussian distribution of gap, with FWHM ΔL = 2.355·αw/2. The model in
@@ -293,16 +315,19 @@ small spot reduces the spatial averaging.
 
 | path | contents |
 |------|----------|
-| `wedge_demo.jl` | mechanism demo: tilted mirror under a Gaussian and a flat beam (comments in English and Japanese) |
+| `wedge_demo.jl` | mechanism demo: ideal-mirror cavity with a tilted mirror, under a Gaussian and a flat beam (comments in English and Japanese) |
+| `wedge_dispersive_mirrors.jl` | the Gaussian-beam case with gold mirrors compared with ideal mirrors |
+| `wedge_helpers.jl` | line-shape measures and figure drawing used by the two wedge scripts |
 | `cavity_broadening.jl` | analysis of the measured spectra: data loading, transfer-matrix model, comparison, figures |
 | `data/` | the four measured JASCO spectra |
 | `figures/1_measurements.png` | measured cavities and bare mirrors |
 | `figures/2_wedge_mechanism.png` | tilted mirror, beam profile and resulting mode (`wedge_demo.jl`) |
+| `figures/2b_dispersive_mirrors.png` | gold compared with ideal mirrors (`wedge_dispersive_mirrors.jl`) |
 | `figures/3_model_gap_spread.png` | single gap compared with 1.4 % and 6 % gap spread |
 | `figures/4_spectrum_comparison.png` | measured and modelled spectrum |
 | `figures/5_lineshape_and_width.png` | measured and modelled line shape, and width as a function of ν |
 | `report.typ`, `report.pdf` | written report of the analysis in sections 1 to 3 and 5 to 9 |
 
-Both scripts use the repository's `Project.toml`. `wedge_demo.jl` needs
+All scripts use the repository's `Project.toml`. The wedge scripts need
 TransferMatrix and GLMakie. `cavity_broadening.jl` needs TransferMatrix,
 RefractiveIndex, CairoMakie and CurveFit.
