@@ -14,7 +14,7 @@ n_air = RefractiveMaterial("other", "air", "Ciddor")
 νs = 10^4 ./ λs
 t_ge = λ_0 / (4 * n_ge(λ_0))
 t_zns = λ_0 / (4 * n_zns(λ_0))
-t_middle = λ_0 / 2
+t_middle = 5λ_0 / 2
 
 caf2 = Layer(n_caf2, 1.0)
 zns = Layer(n_zns, t_zns)
@@ -36,7 +36,7 @@ end
 
 fig = Figure(size = (900, 900), fontsize = 20)
 DataInspector()
-ax = Axis(fig[1, 1], 
+ax = Axis(fig[1, 1],
     ylabel = "Transmittance",
     xlabel = "Wavenumber (cm⁻¹)",
     xticks = LinearTicks(7),
