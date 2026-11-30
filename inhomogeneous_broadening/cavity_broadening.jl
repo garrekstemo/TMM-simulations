@@ -317,7 +317,7 @@ scatter!(axd, [m.ν for m in mm], [m.fwhm for m in mm], color = col.mild, label 
 lines!(axd, νline, dLoL_d .* νline, color = col.mild, linestyle = :dash, label = "ν·ΔL/L")
 hlines!(axd, [intr_m], color = :gray, linestyle = :dash, label = "mirror limit FSR/F_c")
 axislegend(axd; position = :lt, framevisible = false, labelsize = 11)
-save(joinpath(figdir, "2_model_mechanism.png"), fig2; px_per_unit = 2)
+save(joinpath(figdir, "3_model_gap_spread.png"), fig2; px_per_unit = 2)
 
 # ---- Figure 3: measured spectrum vs model spectrum ----------------------
 env_d = envelope(x15, md)
@@ -332,7 +332,7 @@ ax3b = Axis(fig3[2, 1]; xlabel = "Wavenumber (cm⁻¹)", ylabel = "T / peak enve
 lines!(ax3b, νm, T_mild ./ env_m, color = col.mild, linewidth = 0.9)
 ylims!(ax3b, -0.05, 1.15)
 linkxaxes!(ax3a, ax3b)
-save(joinpath(figdir, "3_spectrum_comparison.png"), fig3; px_per_unit = 2)
+save(joinpath(figdir, "4_spectrum_comparison.png"), fig3; px_per_unit = 2)
 
 # ---- Figure 4: line shape (data vs model) + width vs ν ------------------
 fig4 = Figure(size = (1180, 400))
@@ -360,7 +360,7 @@ lines!(ax4c, νline, dLoL_d .* νline, color = :black, linestyle = :dash, label 
 hlines!(ax4c, [intr_d], color = :gray, linestyle = :dash, label = "mirror limit FSR/F_c")
 hlines!(ax4c, [ils], color = :seagreen, linestyle = :dot, label = "instrument ILS")
 axislegend(ax4c; position = :lt, framevisible = false, labelsize = 10)
-save(joinpath(figdir, "4_lineshape_and_width.png"), fig4; px_per_unit = 2)
+save(joinpath(figdir, "5_lineshape_and_width.png"), fig4; px_per_unit = 2)
 
 println("Figures written to: ", figdir)
 foreach(f -> println("  ", f), readdir(figdir))

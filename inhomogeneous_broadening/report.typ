@@ -156,7 +156,7 @@ beyond both limits while leaving the inter-mode contrast intact.
 // ---------------------------------------------------------------------------
 
 #figure(
-  image("figures/2_model_mechanism.png", width: 88%),
+  image("figures/3_model_gap_spread.png", width: 88%),
   caption: [
     Modelled transmission. A single gap (clean) gives narrow Lorentzian modes; a
     mild gap spread ($Delta L \/ L = 1.4%$) broadens them into deep-valleyed
@@ -229,7 +229,7 @@ model reproduces the measurement across every other observable:
 ) <tab-comparison>
 
 #figure(
-  image("figures/3_spectrum_comparison.png", width: 90%),
+  image("figures/4_spectrum_comparison.png", width: 90%),
   caption: [
     Measured (top) and modelled (bottom) transmission, each normalised to its
     peak envelope. Same spacing, same broadening toward high wavenumber, equally
@@ -240,7 +240,7 @@ model reproduces the measurement across every other observable:
 ) <fig-spectrum>
 
 #figure(
-  image("figures/4_lineshape_and_width.png", width: 100%),
+  image("figures/5_lineshape_and_width.png", width: 100%),
   caption: [
     Left and centre: a single measured mode and the modelled smeared mode, each
     fit with Gaussian and Lorentzian profiles (residual sum of squares in
@@ -371,9 +371,9 @@ show Gaussian modes even though a small spot reduces the spatial gap averaging:
   [`cavity_broadening.jl`], [full analysis: data loading, transfer-matrix model, comparison, figures],
   [`data/`], [the four measured JASCO spectra],
   [`figures/1_measurements.png`], [measured cavities and bare mirrors],
-  [`figures/2_model_mechanism.png`], [single-gap vs. mild vs. heavy gap spread],
-  [`figures/3_spectrum_comparison.png`], [measured vs. modelled spectrum],
-  [`figures/4_lineshape_and_width.png`], [measured vs. modelled line shape and width-vs-$nu$],
+  [`figures/3_model_gap_spread.png`], [single-gap vs. mild vs. heavy gap spread],
+  [`figures/4_spectrum_comparison.png`], [measured vs. modelled spectrum],
+  [`figures/5_lineshape_and_width.png`], [measured vs. modelled line shape and width-vs-$nu$],
 )
 
 #v(0.4em)
