@@ -31,6 +31,7 @@ untracked_refractiveindex/
 
 # Generated figures and binary artifacts (regenerable from the scripts)
 *.png
+!inhomogeneous_broadening/figures/2_wedge_mechanism.png
 *.pdf
 *.svg
 *.eps
