@@ -50,3 +50,6 @@ untracked_refractiveindex/
 *.bson
 *.npz
 
+
+# Regenerable VSC kinetics caches
+vsc_kinetics/paper/cache/

@@ -1,0 +1,39 @@
+variant,cavity,readout,nu0,nu_inf,kappa_app,kappa_app_over_kappa,band_name,band_nu,band_dist,band_type
+measured,onres,b,4435.895,4045.434,0.261567,10.0603,,,,
+measured,onres,c,4458.0,4370.0,0.126995,4.88441,,,,
+measured,offres,b,4649.569,4584.988,0.0255149,0.981342,,,,
+measured,offres,c,4652.0,4583.0,0.0231521,0.890464,,,,
+measured+strongvinyl,onres,b,4433.254,4045.434,0.259764,9.99094,,,,
+measured+strongvinyl,onres,c,4457.0,4370.0,0.125364,4.82171,,,,
+measured+strongvinyl,offres,b,4649.621,4584.988,0.0255094,0.981132,,,,
+measured+strongvinyl,offres,c,4652.0,4583.0,0.0232025,0.892405,,,,
+estimated,onres,b,4447.162,4362.949,0.00924433,0.355551,,,,
+estimated,onres,c,4442.0,4365.0,0.00778845,0.299556,,,,
+estimated,offres,b,4649.424,4584.775,0.025411,0.977346,,,,
+estimated,offres,c,4652.0,4582.0,0.0226071,0.869504,,,,
+measured,ratio_off_over_on,b,,,,0.0975461,,,,
+measured,ratio_off_over_on,c,,,,0.182307,,,,
+measured+strongvinyl,ratio_off_over_on,b,,,,0.0982022,,,,
+measured+strongvinyl,ratio_off_over_on,c,,,,0.185081,,,,
+estimated,ratio_off_over_on,b,,,,2.74882,,,,
+estimated,ratio_off_over_on,c,,,,2.90264,,,,
+measured,onres,near_band,4435.895,,,,DCE CH2 comb,4441.0,5.1,constant
+measured,onres,near_band,4435.895,,,,DCE CH2 comb,4413.0,-22.9,constant
+measured,onres,near_band,4435.895,,,,nu(C=O)+nu(CH),4400.0,-35.9,decaying
+measured,onres,near_band,4435.895,,,,vinyl comb,4485.0,49.1,decaying
+measured,offres,near_band,4649.569,,,,aromatic comb,4650.0,0.43,constant
+measured,offres,near_band,4649.569,,,,aromatic comb,4680.0,30.43,constant
+measured,offres,near_band,4649.569,,,,aromatic comb,4590.0,-59.57,constant
+measured+strongvinyl,onres,near_band,4433.254,,,,DCE CH2 comb,4441.0,7.75,constant
+measured+strongvinyl,onres,near_band,4433.254,,,,DCE CH2 comb,4413.0,-20.25,constant
+measured+strongvinyl,onres,near_band,4433.254,,,,nu(C=O)+nu(CH),4400.0,-33.25,decaying
+measured+strongvinyl,onres,near_band,4433.254,,,,vinyl comb,4485.0,51.75,decaying
+measured+strongvinyl,offres,near_band,4649.621,,,,aromatic comb,4650.0,0.38,constant
+measured+strongvinyl,offres,near_band,4649.621,,,,aromatic comb,4680.0,30.38,constant
+measured+strongvinyl,offres,near_band,4649.621,,,,aromatic comb,4590.0,-59.62,constant
+estimated,onres,near_band,4447.162,,,,nu(C=O)+nu(CH),4460.0,12.84,decaying
+estimated,onres,near_band,4447.162,,,,vinyl comb,4485.0,37.84,decaying
+estimated,onres,near_band,4447.162,,,,DCE CH2 comb,4400.0,-47.16,constant
+estimated,offres,near_band,4649.424,,,,aromatic comb,4650.0,0.58,constant
+estimated,offres,near_band,4649.424,,,,aromatic comb,4680.0,30.58,constant
+estimated,offres,near_band,4649.424,,,,aromatic comb,4590.0,-59.42,constant

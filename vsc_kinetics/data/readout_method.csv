@@ -1,0 +1,13 @@
+cavity,readout,nu0,nu_inf,kappa_app,kappa_app_over_kappa,rms_resid
+onres,a_ideal_fit,4430.827,4369.853,0.0263596,1.01383,3.625e-6
+onres,b_broad_fit,4429.59,4368.776,0.0263188,1.01226,0.0001286
+onres,c_argmax_1.0,4434.0,4373.0,0.0264262,1.01639,0.01028
+onres,c_argmax_0.5,4434.0,4373.0,0.0265808,1.02234,0.0046
+offres,a_ideal_fit,4647.567,4583.706,0.0263589,1.0138,5.478e-6
+offres,b_broad_fit,4646.575,4582.743,0.0265091,1.01958,0.000188
+offres,c_argmax_1.0,4651.0,4587.0,0.0267036,1.02706,0.01051
+offres,c_argmax_0.5,4650.5,4587.0,0.0265021,1.01931,0.004267
+ratio_off_over_on,a_ideal_fit,,,,0.999972,
+ratio_off_over_on,b_broad_fit,,,,1.00723,
+ratio_off_over_on,c_argmax_1.0,,,,1.0105,
+ratio_off_over_on,c_argmax_0.5,,,,0.997037,
